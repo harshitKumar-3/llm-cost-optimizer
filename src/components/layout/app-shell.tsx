@@ -136,7 +136,7 @@ export function AppShell({
         </nav>
       </div>
 
-      <div className="space-y-2 border-t border-slate-200/80 pt-4">
+      <div className="space-y-2 border-t border-slate-200/80 pt-4 pb-8">
         <div className="flex items-center gap-1.5 px-1 text-[11px] font-semibold uppercase tracking-wider text-slate-400">
           <Database className="h-3.5 w-3.5" aria-hidden="true" />
           <span>System Status</span>
@@ -194,17 +194,17 @@ export function AppShell({
         <div className="flex min-w-0 flex-1 flex-col">
           <header className="sticky top-0 z-30 border-b border-slate-200/90 bg-white/90 backdrop-blur-md">
             <div className="mx-auto flex h-14 max-w-7xl items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
-              <div className="flex items-center gap-3">
+              <div className="flex min-w-0 items-center gap-3">
                 <button
                   type="button"
                   onClick={() => setMobileMenuOpen(true)}
                   aria-label="Open navigation menu"
-                  className="rounded-md border border-slate-200 p-1.5 text-slate-600 hover:bg-slate-100 hover:text-slate-900 focus-visible:outline-2 focus-visible:outline-indigo-600 lg:hidden"
+                  className="shrink-0 rounded-md border border-slate-200 p-1.5 text-slate-600 hover:bg-slate-100 hover:text-slate-900 focus-visible:outline-2 focus-visible:outline-indigo-600 lg:hidden"
                 >
                   <Menu className="h-4 w-4" aria-hidden="true" />
                 </button>
-                <div className="flex items-center gap-2 text-xs">
-                  <span className="font-semibold text-slate-900">
+                <div className="flex min-w-0 items-center gap-2 text-xs">
+                  <span className="truncate font-semibold text-slate-900">
                     LLM Cost Optimizer
                   </span>
                   <span className="hidden text-slate-300 sm:inline" aria-hidden="true">
@@ -216,17 +216,25 @@ export function AppShell({
                 </div>
               </div>
 
-              <div className="flex items-center gap-2">
-                <Badge variant="accent">Live Cost Optimizer</Badge>
-                <Badge variant="neutral" className="hidden sm:inline-flex">
-                  {catalogModelCount} Catalog Models
-                </Badge>
-                <Badge
-                  variant={verifiedModelCount > 0 ? "success" : "neutral"}
-                  className="hidden md:inline-flex"
-                >
-                  {verifiedModelCount} Verified Prices
-                </Badge>
+              <div className="flex shrink-0 items-center gap-2">
+                <span className="hidden sm:inline-flex">
+                  <Badge variant="accent">Live Cost Optimizer</Badge>
+                </span>
+                <span className="inline-flex sm:hidden">
+                  <Badge variant="neutral">{catalogModelCount} Models</Badge>
+                </span>
+                <span className="hidden sm:inline-flex">
+                  <Badge variant="neutral">
+                    {catalogModelCount} Catalog Models
+                  </Badge>
+                </span>
+                <span className="hidden md:inline-flex">
+                  <Badge
+                    variant={verifiedModelCount > 0 ? "success" : "neutral"}
+                  >
+                    {verifiedModelCount} Verified Prices
+                  </Badge>
+                </span>
               </div>
             </div>
           </header>

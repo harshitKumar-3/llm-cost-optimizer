@@ -198,7 +198,7 @@ export function LeadCaptureCard({ databaseConfigured }: LeadCaptureCardProps) {
                     setName(e.target.value);
                     setFieldErrors((prev) => ({ ...prev, name: undefined }));
                   }}
-                  placeholder="Alex Rivera"
+                  placeholder="Your full name"
                   aria-invalid={Boolean(fieldErrors.name)}
                   className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs text-slate-900 shadow-2xs transition-colors focus:border-indigo-500 focus:outline-2 focus:outline-indigo-500/20"
                 />
@@ -230,7 +230,7 @@ export function LeadCaptureCard({ databaseConfigured }: LeadCaptureCardProps) {
                       workEmail: undefined,
                     }));
                   }}
-                  placeholder="alex@company.com"
+                  placeholder="name@company-domain.com"
                   aria-invalid={Boolean(fieldErrors.workEmail)}
                   className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs text-slate-900 shadow-2xs transition-colors focus:border-indigo-500 focus:outline-2 focus:outline-indigo-500/20"
                 />
@@ -259,7 +259,7 @@ export function LeadCaptureCard({ databaseConfigured }: LeadCaptureCardProps) {
                     setCompany(e.target.value);
                     setFieldErrors((prev) => ({ ...prev, company: undefined }));
                   }}
-                  placeholder="Northstar AI"
+                  placeholder="Your organization or team"
                   aria-invalid={Boolean(fieldErrors.company)}
                   className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs text-slate-900 shadow-2xs transition-colors focus:border-indigo-500 focus:outline-2 focus:outline-indigo-500/20"
                 />
@@ -308,7 +308,7 @@ export function LeadCaptureCard({ databaseConfigured }: LeadCaptureCardProps) {
               <button
                 type="submit"
                 disabled={submitting || !databaseConfigured}
-                className="inline-flex items-center gap-1.5 rounded-lg bg-indigo-600 px-4 py-2 text-xs font-semibold text-white shadow-xs transition-colors hover:bg-indigo-700 disabled:cursor-not-allowed disabled:bg-slate-200 disabled:text-slate-500"
+                className="inline-flex h-9 w-full items-center justify-center gap-1.5 rounded-lg bg-indigo-600 px-4 py-2 text-xs font-semibold text-white shadow-xs transition-colors hover:bg-indigo-700 disabled:cursor-not-allowed disabled:bg-slate-200 disabled:text-slate-500 sm:w-auto"
               >
                 {submitting ? (
                   <Loader2

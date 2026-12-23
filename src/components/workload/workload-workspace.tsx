@@ -131,7 +131,7 @@ function WorkloadWorkspaceInner({
         aria-label="Workload configuration and live cost summary"
         className="grid grid-cols-1 gap-6 xl:grid-cols-12"
       >
-        <div className="space-y-6 xl:col-span-5">
+        <div className="min-w-0 space-y-6 xl:col-span-5">
           <NaturalLanguageIntake
             aiIntakeConfigured={aiIntakeConfigured}
             onApplyExtraction={handleApplyExtraction}
@@ -147,7 +147,7 @@ function WorkloadWorkspaceInner({
             onResetConfirm={handleResetConfirm}
           />
         </div>
-        <div className="space-y-6 xl:col-span-7">
+        <div className="min-w-0 space-y-6 xl:col-span-7">
           <CostComparisonPanel
             analysis={analysis}
             hasDraftValidationIssues={hasDraftValidationIssues}

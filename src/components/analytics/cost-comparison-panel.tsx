@@ -41,7 +41,7 @@ export function CostComparisonPanel({
     analysis.monthlySavingsUsd > 0;
 
   return (
-    <Card id="workload-summary" className="h-full">
+    <Card id="workload-summary">
       <CardHeader className="flex-row flex-wrap items-start justify-between gap-3">
         <div className="space-y-1">
           <div className="flex items-center gap-2">
@@ -89,7 +89,7 @@ export function CostComparisonPanel({
         ) : null}
 
         {/* 5 Results Summary KPIs */}
-        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
           <div className="rounded-lg border border-slate-200/90 bg-slate-50/60 p-3.5">
             <p className="text-[11px] font-medium text-slate-500">
               Current Monthly Spend

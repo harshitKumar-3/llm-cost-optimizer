@@ -41,6 +41,7 @@ export function SavedWorkloadsPanel({
   const [loadingList, setLoadingList] = useState(databaseConfigured);
   const [saving, setSaving] = useState(false);
   const [busyProfileId, setBusyProfileId] = useState<string | null>(null);
+  const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
   const [dbAvailable, setDbAvailable] = useState(databaseConfigured);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [statusMessage, setStatusMessage] = useState<string | null>(null);
@@ -113,6 +114,14 @@ export function SavedWorkloadsPanel({
       return;
     }
 
+    const trimmedName = profileName.trim();
+    if (profileName.length > 0 && trimmedName.length === 0) {
+      setErrorMessage(
+        "Profile label cannot be only spaces. Enter a label or clear it to auto-name.",
+      );
+      return;
+    }
+
     setSaving(true);
     try {
       const response = await fetch("/api/workloads", {
@@ -120,9 +129,7 @@ export function SavedWorkloadsPanel({
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           ...activeWorkload,
-          ...(profileName.trim().length > 0
-            ? { profileName: profileName.trim() }
-            : {}),
+          ...(trimmedName.length > 0 ? { profileName: trimmedName } : {}),
         }),
       });
 
@@ -208,6 +215,7 @@ export function SavedWorkloadsPanel({
       }
 
       setProfiles((prev) => prev.filter((item) => item.id !== profile.id));
+      setConfirmDeleteId((prev) => (prev === profile.id ? null : prev));
       setStatusMessage(`Deleted "${profile.profileName}".`);
     } catch {
       setErrorMessage("Network error while deleting the saved profile.");
@@ -247,12 +255,12 @@ export function SavedWorkloadsPanel({
           onSubmit={handleSaveProfile}
           className="flex flex-col gap-2.5 sm:flex-row sm:items-end"
         >
-          <div className="flex-1 space-y-1">
+          <div className="min-w-0 flex-1 space-y-1">
             <label
               htmlFor="workload-profile-name"
               className="block text-xs font-medium text-slate-800"
             >
-              Profile Label (optional)
+              Profile Label (optional — auto-named if blank)
             </label>
             <input
               id="workload-profile-name"
@@ -260,7 +268,12 @@ export function SavedWorkloadsPanel({
               type="text"
               maxLength={MAX_PROFILE_NAME_LENGTH}
               value={profileName}
-              onChange={(e) => setProfileName(e.target.value)}
+              onChange={(e) => {
+                setProfileName(e.target.value);
+                if (errorMessage) {
+                  setErrorMessage(null);
+                }
+              }}
               placeholder={`${currentProviderName} · ${currentModelName}`}
               className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs text-slate-900 shadow-2xs transition-colors focus:border-indigo-500 focus:outline-2 focus:outline-indigo-500/20"
             />
@@ -269,7 +282,7 @@ export function SavedWorkloadsPanel({
           <button
             type="submit"
             disabled={saving || !databaseConfigured || hasDraftValidationIssues}
-            className="inline-flex shrink-0 items-center justify-center gap-1.5 rounded-lg border border-indigo-600 bg-indigo-600 px-3.5 py-2 text-xs font-semibold text-white shadow-xs transition-colors hover:bg-indigo-700 disabled:cursor-not-allowed disabled:border-slate-300 disabled:bg-slate-200 disabled:text-slate-500"
+            className="inline-flex h-9 w-full shrink-0 items-center justify-center gap-1.5 rounded-lg border border-indigo-600 bg-indigo-600 px-3.5 py-2 text-xs font-semibold text-white shadow-xs transition-colors hover:bg-indigo-700 disabled:cursor-not-allowed disabled:border-slate-300 disabled:bg-slate-200 disabled:text-slate-500 sm:w-auto"
           >
             {saving ? (
               <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />
@@ -356,7 +369,7 @@ export function SavedWorkloadsPanel({
                     </p>
                   </div>
 
-                  <div className="flex shrink-0 items-center gap-1.5">
+                  <div className="flex shrink-0 flex-wrap items-center gap-1.5">
                     <button
                       type="button"
                       disabled={isBusy}
@@ -366,16 +379,38 @@ export function SavedWorkloadsPanel({
                       <FolderOpen className="h-3 w-3" aria-hidden="true" />
                       <span>Load</span>
                     </button>
-                    <button
-                      type="button"
-                      disabled={isBusy}
-                      onClick={() => void handleDeleteProfile(item)}
-                      aria-label={`Delete ${item.profileName}`}
-                      className="inline-flex items-center gap-1 rounded-md border border-rose-200 bg-white px-2 py-1.5 text-[11px] font-medium text-rose-700 transition-colors hover:bg-rose-50 disabled:opacity-50"
-                    >
-                      <Trash2 className="h-3 w-3" aria-hidden="true" />
-                      <span>Delete</span>
-                    </button>
+                    {confirmDeleteId === item.id ? (
+                      <>
+                        <button
+                          type="button"
+                          disabled={isBusy}
+                          onClick={() => void handleDeleteProfile(item)}
+                          aria-label={`Confirm delete ${item.profileName}`}
+                          className="inline-flex items-center gap-1 rounded-md bg-rose-700 px-2.5 py-1.5 text-[11px] font-semibold text-white transition-colors hover:bg-rose-800 disabled:opacity-50"
+                        >
+                          <span>Confirm Delete</span>
+                        </button>
+                        <button
+                          type="button"
+                          disabled={isBusy}
+                          onClick={() => setConfirmDeleteId(null)}
+                          className="inline-flex items-center gap-1 rounded-md border border-slate-300 bg-white px-2 py-1.5 text-[11px] font-medium text-slate-700 transition-colors hover:bg-slate-50 disabled:opacity-50"
+                        >
+                          <span>Cancel</span>
+                        </button>
+                      </>
+                    ) : (
+                      <button
+                        type="button"
+                        disabled={isBusy}
+                        onClick={() => setConfirmDeleteId(item.id)}
+                        aria-label={`Delete ${item.profileName}`}
+                        className="inline-flex items-center gap-1 rounded-md border border-rose-200 bg-white px-2 py-1.5 text-[11px] font-medium text-rose-700 transition-colors hover:bg-rose-50 disabled:opacity-50"
+                      >
+                        <Trash2 className="h-3 w-3" aria-hidden="true" />
+                        <span>Delete</span>
+                      </button>
+                    )}
                   </div>
                 </li>
               );

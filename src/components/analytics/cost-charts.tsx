@@ -78,6 +78,26 @@ function formatAxisUsd(value: number): string {
   return `$${value.toFixed(2)}`;
 }
 
+const SHORT_SPEND_AXIS_LABELS: Record<string, string> = {
+  "Current Spend": "Current",
+  "Optimized Spend": "Optimized",
+};
+
+function formatSpendAxisTick(value: string): string {
+  return SHORT_SPEND_AXIS_LABELS[value] ?? value;
+}
+
+const SHORT_LEVER_AXIS_LABELS: Record<string, string> = {
+  "Model Downgrade": "Downgrade",
+  "Prompt Caching": "Caching",
+  "Batch API": "Batch",
+  "Committed (20%*)": "Committed*",
+};
+
+function formatLeverAxisTick(value: string): string {
+  return SHORT_LEVER_AXIS_LABELS[value] ?? value;
+}
+
 export function CostCharts({ analysis }: CostChartsProps) {
   const spendData = useMemo(
     () => buildSpendComparisonChartData(analysis),
@@ -137,7 +157,7 @@ export function CostCharts({ analysis }: CostChartsProps) {
           >
             <BarChart
               data={spendData}
-              margin={{ top: 10, right: 12, left: 4, bottom: 4 }}
+              margin={{ top: 10, right: 12, left: 4, bottom: 8 }}
               barCategoryGap="28%"
             >
               <CartesianGrid
@@ -147,9 +167,12 @@ export function CostCharts({ analysis }: CostChartsProps) {
               />
               <XAxis
                 dataKey="name"
+                tickFormatter={formatSpendAxisTick}
                 tick={{ fontSize: 11, fill: "#475569" }}
                 axisLine={{ stroke: "#cbd5e1" }}
                 tickLine={false}
+                interval={0}
+                padding={{ left: 16, right: 16 }}
               />
               <YAxis
                 tickFormatter={formatAxisUsd}
@@ -213,34 +236,39 @@ export function CostCharts({ analysis }: CostChartsProps) {
               initialDimension={{ width: 340, height: 224 }}
             >
               <BarChart
+                layout="vertical"
                 data={leverData}
-                margin={{ top: 10, right: 12, left: 4, bottom: 4 }}
-                barCategoryGap="24%"
+                margin={{ top: 8, right: 16, left: 4, bottom: 4 }}
+                barCategoryGap="22%"
               >
                 <CartesianGrid
                   strokeDasharray="3 3"
-                  vertical={false}
+                  horizontal={false}
                   stroke="#e2e8f0"
                 />
                 <XAxis
-                  dataKey="name"
-                  tick={{ fontSize: 10, fill: "#475569" }}
-                  axisLine={{ stroke: "#cbd5e1" }}
-                  tickLine={false}
-                  interval={0}
-                />
-                <YAxis
+                  type="number"
                   tickFormatter={formatAxisUsd}
                   tick={{ fontSize: 11, fill: "#64748b" }}
+                  axisLine={{ stroke: "#cbd5e1" }}
+                  tickLine={false}
+                  tickCount={4}
+                />
+                <YAxis
+                  type="category"
+                  dataKey="name"
+                  tickFormatter={formatLeverAxisTick}
+                  tick={{ fontSize: 11, fill: "#475569" }}
                   axisLine={false}
                   tickLine={false}
-                  width={54}
+                  width={76}
+                  interval={0}
                 />
                 <Tooltip
                   content={<CurrencyTooltip />}
                   cursor={{ fill: "rgba(241, 245, 249, 0.7)" }}
                 />
-                <Bar dataKey="savingsUsd" radius={[6, 6, 0, 0]} maxBarSize={52}>
+                <Bar dataKey="savingsUsd" radius={[0, 6, 6, 0]} maxBarSize={26}>
                   {leverData.map((entry) => (
                     <Cell key={entry.key} fill={entry.fill} />
                   ))}
