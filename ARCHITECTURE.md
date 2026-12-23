@@ -13,10 +13,10 @@ src/
 │   ├── ui/                  # Reusable UI primitives
 │   └── workload/            # Interactive workload form, model details, & catalog
 ├── lib/
-│   ├── ai/                  # Zod intake schemas & future AI extraction boundary
+│   ├── ai/                  # Server-only Gemini Developer API intake, prompts & Zod schemas
 │   ├── cost-engine/         # Deterministic baseline & 4-lever optimization math
-│   ├── db/                  # Neon PostgreSQL client & SQL schema definitions
-│   ├── email/               # Resend transactional email client boundary
+│   ├── db/                  # Neon PostgreSQL client, migrations, rate limiter, AI cap & repos
+│   ├── email/               # Server-only Resend transactional email client & notifier
 │   ├── models/              # Audited 6-provider model & pricing registry
 │   ├── storage/             # Safe browser localStorage draft/submission persistence
 │   └── utils/               # Formatting & class-name helpers
@@ -89,3 +89,26 @@ Because each bucket receives at most one token/rate discount lever, even at `100
 - Batch processing discounts output tokens once (`P_batch_out`) and applies to `0` uncached input tokens.
 - Committed capacity has `$0` remaining standard-rate spend and therefore adds `$0` savings.
 - Accounting identity holds: `optimizedMonthlyCostUsd + sum(perLeverSavings) ≈ baselineCostUsd` (for same-model or cheaper-standard-rate models).
+
+---
+
+## 4. Plain-English AI Intake (`POST /api/intake`)
+
+- **Provider & Models:** Server-only `@google/genai` integration calling Google's Gemini Developer API with `gemini-3.5-flash-lite` (primary) and a single one-time fallback to `gemini-3.8-flash` strictly on HTTP `503 UNAVAILABLE` (no fallback on `400`, `401`, `403`, or `429`).
+- **Strict Separation:** Gemini is used exclusively to parse plain-English workload descriptions (`10..4,000` characters) into Zod-validated JSON (`src/lib/ai/intake-schema.ts`). It never computes costs or overrides pricing.
+- **Provenance & Reconciliation:** Every field is tagged `explicit`, `inferred`, or `missing`, reconciled against `src/lib/models/pricing-registry.ts` (rejecting unknown or mismatched models), and presented in an editable review UI before the user clicks **Apply to workload form**. If `GEMINI_API_KEY` is missing or the API fails, manual entry remains 100% functional.
+
+---
+
+## 5. Neon PostgreSQL Persistence, Abuse Protection & Security Boundaries
+
+All database, AI, rate-limit, and email secrets (`DATABASE_URL`, `GEMINI_API_KEY`, `RESEND_API_KEY`, `RATE_LIMIT_SALT`) remain strictly server-only and are never exposed to browser bundles or API error responses.
+
+### Database Schema (`src/lib/db/migrations/`)
+1. **`workload_profiles` (`001_initial_schema.sql`):** Stores saved workload inputs and deterministic analysis summaries keyed by `session_id` (an anonymous `HttpOnly` cookie `llm_optimizer_session`). Supports `GET`/`POST /api/workloads` and `GET`/`DELETE /api/workloads/[id]`, with `localStorage` fallback when unconfigured.
+2. **`captured_leads` (`001_initial_schema.sql`):** Stores validated lead submissions from `POST /api/leads` with case-insensitive uniqueness on `normalized_email` and **zero public read endpoints**.
+3. **`api_rate_limits` (`002_rate_limits_and_ai_usage.sql`):** Atomic fixed-window rate limiting across serverless instances using SHA-256 hashed client keys (`RATE_LIMIT_SALT`), enforcing `10 req / 60s` on `/api/intake` and `5 req / 300s` on `/api/leads` (`HTTP 429` + `Retry-After`) and failing safely if Neon is unavailable.
+4. **`ai_daily_usage` & `ai_usage_reservations` (`002_rate_limits_and_ai_usage.sql`):** Enforces a hard **`$5.00 USD/day`** (`5,000,000` micro-USD) UTC Gemini budget cap and daily request guard (`1,000`). Requests atomically reserve estimated spend before calling Gemini and reconcile actual token usage or release the reservation on failure, preventing concurrent bursts from bypassing the cap.
+
+### Optional Transactional Email (`src/lib/email/`)
+- After `POST /api/leads` persists a lead in Neon, it optionally sends a confirmation email to the submitter and an internal notification to `RESEND_OWNER_EMAIL` via Resend **only** when `RESEND_API_KEY` and a verified `RESEND_FROM_EMAIL` are configured. Lead persistence always succeeds independently of email delivery status.

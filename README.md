@@ -2,7 +2,8 @@
 
 Production-focused Next.js App Router web application for modeling monthly LLM token workloads, comparing official provider rate cards across six providers, computing deterministic multi-lever cost optimizations, extracting plain-English workload descriptions with Google Gemini, and persisting profiles and review requests in Neon PostgreSQL.
 
-**Public Deployment URL:** *Pending manual deployment (connect GitHub repository to Vercel and add server environment variables below).*
+**Live Deployment URL:** https://llm-cost-optimizer-taupe.vercel.app  
+**GitHub Repository:** https://github.com/harshitKumar-3/llm-cost-optimizer
 
 ---
 
@@ -150,11 +151,40 @@ npm run db:init
 
 ## Screenshots
 
-> Screenshots will be added after production deployment verification.
+Captured directly from the live production deployment at [https://llm-cost-optimizer-taupe.vercel.app](https://llm-cost-optimizer-taupe.vercel.app):
 
-- **[Placeholder]** *Dashboard Overview & Natural-Language AI Workload Intake*
-- **[Placeholder]** *Live Cost Comparison Charts & Per-Lever Optimization Breakdown*
-- **[Placeholder]** *Saved Neon Workload Profiles & Private Lead Review Form*
+1. **Dashboard Overview & Plain-English AI Intake**  
+   ![Dashboard Overview and AI Intake](docs/screenshots/overview-ai-intake.png)
+
+2. **Live Cost Comparison Charts & Optimization Summary**  
+   ![Live Cost Comparison Charts](docs/screenshots/cost-charts-breakdown.png)
+
+3. **Saved Neon Workload Profiles**  
+   ![Saved Workload Profiles](docs/screenshots/saved-workload-profiles.png)
+
+4. **Private Lead Capture Review Form**  
+   ![Lead Capture Form](docs/screenshots/lead-capture-review.png)
+
+---
+
+## Demo Video
+
+- **Status:** *Pending recording* (no demo video has been recorded yet).
+
+---
+
+## Assignment Documentation
+
+- [ARCHITECTURE.md](ARCHITECTURE.md) — System architecture, deterministic `BigInt` cost engine, Gemini intake, and Neon security boundaries
+- [PRICING_SOURCES.md](PRICING_SOURCES.md) — Official provider rate cards, source URLs, and verification dates
+- [MODEL_TIERS.md](MODEL_TIERS.md) — Normalized model tiers (`flagship`, `mid-tier`, `small-efficient`) and lifecycle eligibility
+- [PROMPTS.md](PROMPTS.md) — Gemini Developer API prompt contract and extraction schema
+- [TESTS.md](TESTS.md) — Automated Vitest suites (8 files, 63 tests), GitHub Actions CI run, and production smoke test results
+- [BUILD_LOG.md](BUILD_LOG.md) — Six-day milestone reconstruction and verified Git commit history
+- [RETRO.md](RETRO.md) — Engineering retrospective
+- [GTM.md](GTM.md) — Go-to-market strategy and validated vs. unvalidated assumptions
+- [UNIT_ECONOMICS.md](UNIT_ECONOMICS.md) — Free-tier infrastructure model and enforced `$5/day` AI spend cap
+- [CUSTOMER_CONVERSATIONS.md](CUSTOMER_CONVERSATIONS.md) — Customer discovery template (pending real-world interviews)
 
 ---
 
