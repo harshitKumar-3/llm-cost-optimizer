@@ -688,7 +688,7 @@ export function WorkloadIntakePanel({
                       >
                         {option.label}
                       </span>
-                      <span className="text-[11px] leading-snug text-slate-500">
+                      <span className="text-[11px] leading-snug text-slate-600">
                         {option.hint}
                       </span>
                     </label>

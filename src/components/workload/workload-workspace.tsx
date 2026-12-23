@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState, useSyncExternalStore } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { CostComparisonPanel } from "@/components/analytics/cost-comparison-panel";
 import { OptimizationBreakdown } from "@/components/analytics/optimization-breakdown";
 import { NaturalLanguageIntake } from "@/components/workload/natural-language-intake";
@@ -17,16 +17,6 @@ import {
 } from "@/lib/storage/workload-storage";
 import type { WorkloadInput } from "@/types";
 
-const emptySubscribe = () => () => {};
-
-function useIsHydrated(): boolean {
-  return useSyncExternalStore(
-    emptySubscribe,
-    () => true,
-    () => false,
-  );
-}
-
 interface WorkloadWorkspaceProps {
   aiIntakeConfigured: boolean;
   databaseConfigured?: boolean;
@@ -36,28 +26,10 @@ export function WorkloadWorkspace({
   aiIntakeConfigured,
   databaseConfigured = false,
 }: WorkloadWorkspaceProps) {
-  const isHydrated = useIsHydrated();
-
-  if (!isHydrated) {
-    return (
-      <WorkloadWorkspaceInner
-        key="ssr"
-        initialWorkload={DEFAULT_WORKLOAD_INPUT}
-        restoredFromStorage={false}
-        aiIntakeConfigured={aiIntakeConfigured}
-        databaseConfigured={databaseConfigured}
-      />
-    );
-  }
-
-  const storedDraft = loadStoredWorkload(WORKLOAD_DRAFT_STORAGE_KEY);
-  const storedSubmitted = loadStoredWorkload(WORKLOAD_SUBMITTED_STORAGE_KEY);
-
   return (
     <WorkloadWorkspaceInner
-      key="hydrated"
-      initialWorkload={storedDraft ?? storedSubmitted ?? DEFAULT_WORKLOAD_INPUT}
-      restoredFromStorage={storedDraft !== null || storedSubmitted !== null}
+      initialWorkload={DEFAULT_WORKLOAD_INPUT}
+      restoredFromStorage={false}
       aiIntakeConfigured={aiIntakeConfigured}
       databaseConfigured={databaseConfigured}
     />
@@ -84,6 +56,23 @@ function WorkloadWorkspaceInner({
   const [restored, setRestored] = useState(restoredFromStorage);
   const [hasDraftValidationIssues, setHasDraftValidationIssues] =
     useState(false);
+
+  useEffect(() => {
+    const storedDraft = loadStoredWorkload(WORKLOAD_DRAFT_STORAGE_KEY);
+    const storedSubmitted = loadStoredWorkload(WORKLOAD_SUBMITTED_STORAGE_KEY);
+    const restoredWorkload = storedDraft ?? storedSubmitted;
+    if (!restoredWorkload) {
+      return;
+    }
+
+    const frame = requestAnimationFrame(() => {
+      setFormSeed(restoredWorkload);
+      setFormRevision((prev) => prev + 1);
+      setActiveWorkload(restoredWorkload);
+      setRestored(true);
+    });
+    return () => cancelAnimationFrame(frame);
+  }, []);
 
   const analysis = useMemo(
     () => optimizeWorkloadCost(activeWorkload),

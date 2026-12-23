@@ -1,6 +1,6 @@
 import { ShieldCheck } from "lucide-react";
 import { AppShell } from "@/components/layout/app-shell";
-import { LeadCaptureCard } from "@/components/lead/lead-capture-card";
+import { LazyLeadCaptureCard } from "@/components/lead/lazy-lead-capture-card";
 import { SectionHeader } from "@/components/ui/section-header";
 import { ModelCatalogPanel } from "@/components/workload/model-catalog-panel";
 import { WorkloadWorkspace } from "@/components/workload/workload-workspace";
@@ -51,7 +51,7 @@ export default function HomePage() {
 
         <ModelCatalogPanel />
 
-        <LeadCaptureCard databaseConfigured={envStatus.databaseConfigured} />
+        <LazyLeadCaptureCard databaseConfigured={envStatus.databaseConfigured} />
       </div>
     </AppShell>
   );

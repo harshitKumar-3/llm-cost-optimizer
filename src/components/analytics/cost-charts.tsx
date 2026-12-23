@@ -149,7 +149,11 @@ export function CostCharts({ analysis }: CostChartsProps) {
           </span>
         </div>
 
-        <div className="h-56 w-full" aria-label="Monthly baseline vs optimized spend chart">
+        <div
+          role="img"
+          className="h-56 w-full"
+          aria-label="Monthly baseline vs optimized spend chart"
+        >
           <ResponsiveContainer
             width="100%"
             height="100%"
@@ -227,6 +231,7 @@ export function CostCharts({ analysis }: CostChartsProps) {
           </div>
         ) : (
           <div
+            role="img"
             className="h-56 w-full"
             aria-label="Monthly savings contribution by optimization lever chart"
           >

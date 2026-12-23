@@ -1,12 +1,13 @@
+import dynamic from "next/dynamic";
 import {
   Activity,
   AlertCircle,
+  BarChart3,
   CheckCircle2,
   Info,
   ShieldAlert,
   TrendingDown,
 } from "lucide-react";
-import { CostCharts } from "@/components/analytics/cost-charts";
 import { Badge } from "@/components/ui/badge";
 import {
   Card,
@@ -29,6 +30,78 @@ interface CostComparisonPanelProps {
   analysis: CostOptimizationAnalysis;
   hasDraftValidationIssues: boolean;
 }
+
+function CostChartsSkeleton({
+  showZeroSavingsNotice = false,
+}: {
+  showZeroSavingsNotice?: boolean;
+}) {
+  return (
+    <div
+      className="grid grid-cols-1 gap-4 md:grid-cols-2"
+      aria-label="Loading cost comparison charts"
+    >
+      <div className="rounded-xl border border-slate-200/90 bg-white p-4">
+        <div className="mb-3 flex items-start justify-between gap-2">
+          <div className="space-y-1.5">
+            <div className="h-3.5 w-44 rounded bg-slate-100" />
+            <div className="h-3 w-52 rounded bg-slate-100" />
+          </div>
+          <span className="font-mono text-[11px] font-medium text-slate-400">
+            USD/mo
+          </span>
+        </div>
+        <div className="h-56 w-full animate-pulse rounded-lg bg-slate-50" />
+      </div>
+      <div className="rounded-xl border border-slate-200/90 bg-white p-4">
+        <div className="mb-3 flex items-start justify-between gap-2">
+          <div className="space-y-1.5">
+            <div className="h-3.5 w-48 rounded bg-slate-100" />
+            <div className="h-3 w-56 rounded bg-slate-100" />
+          </div>
+          <span className="font-mono text-[11px] font-medium text-slate-400">
+            USD/mo
+          </span>
+        </div>
+        {showZeroSavingsNotice ? (
+          <div className="flex h-56 flex-col items-center justify-center rounded-lg border border-dashed border-slate-200 bg-slate-50/60 px-4 text-center">
+            <BarChart3
+              className="mb-2 h-5 w-5 text-slate-400"
+              aria-hidden="true"
+            />
+            <p className="text-xs font-medium text-slate-700">
+              $0.00 optimization savings
+            </p>
+            <p className="mt-1 max-w-xs text-[11px] text-slate-500">
+              No lever produced monthly savings for the current inputs and
+              verified pricing rules.
+            </p>
+          </div>
+        ) : (
+          <div className="h-56 w-full animate-pulse rounded-lg bg-slate-50" />
+        )}
+      </div>
+    </div>
+  );
+}
+
+const DynamicCostCharts = dynamic(
+  () =>
+    import("@/components/analytics/cost-charts").then((mod) => mod.CostCharts),
+  {
+    ssr: false,
+    loading: () => <CostChartsSkeleton />,
+  },
+);
+
+const DynamicCostChartsZeroSavings = dynamic(
+  () =>
+    import("@/components/analytics/cost-charts").then((mod) => mod.CostCharts),
+  {
+    ssr: false,
+    loading: () => <CostChartsSkeleton showZeroSavingsNotice />,
+  },
+);
 
 export function CostComparisonPanel({
   analysis,
@@ -261,8 +334,28 @@ export function CostComparisonPanel({
           </div>
         ) : null}
 
-        {/* Recharts Visualizations */}
-        <CostCharts analysis={analysis} />
+        {/* Recharts Visualizations (lazy-loaded client chunk; lightweight fallback when unavailable) */}
+        {isCalculated ? (
+          hasSavings ? (
+            <DynamicCostCharts analysis={analysis} />
+          ) : (
+            <DynamicCostChartsZeroSavings analysis={analysis} />
+          )
+        ) : (
+          <div className="rounded-xl border border-dashed border-slate-300 bg-slate-50/80 p-5 text-center">
+            <BarChart3
+              className="mx-auto mb-2 h-5 w-5 text-slate-400"
+              aria-hidden="true"
+            />
+            <p className="text-xs font-semibold text-slate-800">
+              Cost Charts Unavailable
+            </p>
+            <p className="mt-1 text-xs text-slate-500">
+              Charts require verified pricing for the selected baseline model.
+              Unavailable prices are never charted as $0.
+            </p>
+          </div>
+        )}
       </CardContent>
     </Card>
   );
