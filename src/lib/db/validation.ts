@@ -12,6 +12,7 @@ export const MAX_LEAD_MESSAGE_LENGTH = 1500;
 const TYPO_TOP_LEVEL_DOMAINS = new Set([
   "con",
   "cob",
+  "cod",
   "cim",
   "cop",
   "clm",

@@ -378,6 +378,7 @@ describe("Neon persistence, API routes, and lead capture", () => {
     const invalidEmails = [
       "test@gmail.con",
       "test@gmai.cob",
+      "test@gmai.cod",
       "test@gmai.com",
       "test@gmial.com",
       "test@yaho.com",
