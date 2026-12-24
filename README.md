@@ -169,7 +169,8 @@ Captured directly from the live production deployment at [https://llm-cost-optim
 
 ## Demo Video
 
-- **Status:** *Pending recording* (no demo video has been recorded yet).
+- **Full Walkthrough (~10 min):** [Watch Demo Video on Google Drive](https://drive.google.com/file/d/1r_iXnM_OlmFEbGPA0Yp9B8Ec4_lYTU_G/view?usp=sharing)  
+  Direct link: https://drive.google.com/file/d/1r_iXnM_OlmFEbGPA0Yp9B8Ec4_lYTU_G/view?usp=sharing
 
 ---
 
@@ -179,7 +180,7 @@ Captured directly from the live production deployment at [https://llm-cost-optim
 - [PRICING_SOURCES.md](PRICING_SOURCES.md) — Official provider rate cards, source URLs, and verification dates
 - [MODEL_TIERS.md](MODEL_TIERS.md) — Normalized model tiers (`flagship`, `mid-tier`, `small-efficient`) and lifecycle eligibility
 - [PROMPTS.md](PROMPTS.md) — Gemini Developer API prompt contract and extraction schema
-- [TESTS.md](TESTS.md) — Automated Vitest suites (8 files, 63 tests), GitHub Actions CI run, and production smoke test results
+- [TESTS.md](TESTS.md) — Automated Vitest suites (9 files, 71 tests), GitHub Actions CI run, and production smoke test results
 - [BUILD_LOG.md](BUILD_LOG.md) — Six-day milestone reconstruction and verified Git commit history
 - [RETRO.md](RETRO.md) — Engineering retrospective
 - [GTM.md](GTM.md) — Go-to-market strategy and validated vs. unvalidated assumptions
