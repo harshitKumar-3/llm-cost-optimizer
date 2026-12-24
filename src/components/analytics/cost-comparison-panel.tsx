@@ -1,10 +1,15 @@
+"use client";
+
+import { useState } from "react";
 import dynamic from "next/dynamic";
 import {
   Activity,
   AlertCircle,
   BarChart3,
+  Check,
   CheckCircle2,
   Info,
+  Link2,
   ShieldAlert,
   TrendingDown,
 } from "lucide-react";
@@ -19,16 +24,18 @@ import {
 import {
   formatModelTierLabel,
 } from "@/lib/models/pricing-registry";
+import { buildShareableWorkloadUrl } from "@/lib/storage/share-url";
 import {
   formatCompactNumber,
   formatCurrencyUsd,
   formatInteger,
 } from "@/lib/utils/format";
-import type { CostOptimizationAnalysis } from "@/types";
+import type { CostOptimizationAnalysis, WorkloadInput } from "@/types";
 
 interface CostComparisonPanelProps {
   analysis: CostOptimizationAnalysis;
   hasDraftValidationIssues: boolean;
+  activeWorkload?: WorkloadInput;
 }
 
 function CostChartsSkeleton({
@@ -106,12 +113,40 @@ const DynamicCostChartsZeroSavings = dynamic(
 export function CostComparisonPanel({
   analysis,
   hasDraftValidationIssues,
+  activeWorkload,
 }: CostComparisonPanelProps) {
+  const [copyState, setCopyState] = useState<"idle" | "copied" | "error">(
+    "idle",
+  );
   const isCalculated = analysis.status === "calculated";
   const hasSavings =
     isCalculated &&
     analysis.monthlySavingsUsd !== null &&
     analysis.monthlySavingsUsd > 0;
+
+  async function handleCopyShareLink() {
+    if (!activeWorkload || typeof window === "undefined") {
+      return;
+    }
+
+    try {
+      const shareUrl = buildShareableWorkloadUrl(
+        activeWorkload,
+        window.location.origin,
+        window.location.pathname,
+      );
+      if (navigator.clipboard && typeof navigator.clipboard.writeText === "function") {
+        await navigator.clipboard.writeText(shareUrl);
+      } else {
+        window.history.replaceState(null, "", shareUrl);
+      }
+      setCopyState("copied");
+      window.setTimeout(() => setCopyState("idle"), 2500);
+    } catch {
+      setCopyState("error");
+      window.setTimeout(() => setCopyState("idle"), 2500);
+    }
+  }
 
   return (
     <Card id="workload-summary">
@@ -131,17 +166,42 @@ export function CostComparisonPanel({
           </CardDescription>
         </div>
 
-        <Badge
-          variant={
-            !isCalculated ? "warning" : hasSavings ? "success" : "neutral"
-          }
-        >
-          {!isCalculated
-            ? "Pricing Unavailable"
-            : hasSavings
-              ? "Savings Identified"
-              : "No Savings Available"}
-        </Badge>
+        <div className="flex flex-wrap items-center gap-2">
+          {activeWorkload ? (
+            <button
+              type="button"
+              onClick={handleCopyShareLink}
+              disabled={hasDraftValidationIssues}
+              title="Copy a PII-free shareable link for this workload"
+              className="inline-flex h-7 items-center gap-1.5 rounded-md border border-slate-200 bg-white px-2.5 text-[11px] font-medium text-slate-700 shadow-2xs transition-colors hover:bg-slate-50 hover:text-slate-900 disabled:cursor-not-allowed disabled:opacity-50"
+            >
+              {copyState === "copied" ? (
+                <Check className="h-3.5 w-3.5 text-emerald-600" aria-hidden="true" />
+              ) : (
+                <Link2 className="h-3.5 w-3.5 text-slate-500" aria-hidden="true" />
+              )}
+              <span>
+                {copyState === "copied"
+                  ? "Link Copied"
+                  : copyState === "error"
+                    ? "Copy Failed"
+                    : "Copy Shareable Link"}
+              </span>
+            </button>
+          ) : null}
+
+          <Badge
+            variant={
+              !isCalculated ? "warning" : hasSavings ? "success" : "neutral"
+            }
+          >
+            {!isCalculated
+              ? "Pricing Unavailable"
+              : hasSavings
+                ? "Savings Identified"
+                : "No Savings Available"}
+          </Badge>
+        </div>
       </CardHeader>
 
       <CardContent className="space-y-5">

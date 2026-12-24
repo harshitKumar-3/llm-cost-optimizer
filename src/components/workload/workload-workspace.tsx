@@ -8,6 +8,7 @@ import { SavedWorkloadsPanel } from "@/components/workload/saved-workloads-panel
 import { WorkloadIntakePanel } from "@/components/workload/workload-intake-panel";
 import { DEFAULT_WORKLOAD_INPUT } from "@/lib/ai/intake-schema";
 import { optimizeWorkloadCost } from "@/lib/cost-engine";
+import { parseSharedWorkloadFromSearch } from "@/lib/storage/share-url";
 import {
   clearStoredWorkloads,
   loadStoredWorkload,
@@ -54,22 +55,47 @@ function WorkloadWorkspaceInner({
   const [activeWorkload, setActiveWorkload] =
     useState<WorkloadInput>(initialWorkload);
   const [restored, setRestored] = useState(restoredFromStorage);
+  const [sharedNotice, setSharedNotice] = useState<string | null>(null);
+  const [sharedWarning, setSharedWarning] = useState<string | null>(null);
   const [hasDraftValidationIssues, setHasDraftValidationIssues] =
     useState(false);
 
   useEffect(() => {
+    const sharedResult =
+      typeof window !== "undefined"
+        ? parseSharedWorkloadFromSearch(window.location.search)
+        : { status: "none" as const };
+
+    if (sharedResult.status === "ok") {
+      const frame = requestAnimationFrame(() => {
+        setFormSeed(sharedResult.workload);
+        setFormRevision((prev) => prev + 1);
+        setActiveWorkload(sharedResult.workload);
+        setSharedNotice(
+          "Loaded shared workload parameters from URL (non-PII configuration only).",
+        );
+        setSharedWarning(null);
+      });
+      return () => cancelAnimationFrame(frame);
+    }
+
     const storedDraft = loadStoredWorkload(WORKLOAD_DRAFT_STORAGE_KEY);
     const storedSubmitted = loadStoredWorkload(WORKLOAD_SUBMITTED_STORAGE_KEY);
     const restoredWorkload = storedDraft ?? storedSubmitted;
-    if (!restoredWorkload) {
+    if (!restoredWorkload && sharedResult.status !== "invalid") {
       return;
     }
 
     const frame = requestAnimationFrame(() => {
-      setFormSeed(restoredWorkload);
-      setFormRevision((prev) => prev + 1);
-      setActiveWorkload(restoredWorkload);
-      setRestored(true);
+      if (sharedResult.status === "invalid") {
+        setSharedWarning(sharedResult.reason);
+      }
+      if (restoredWorkload) {
+        setFormSeed(restoredWorkload);
+        setFormRevision((prev) => prev + 1);
+        setActiveWorkload(restoredWorkload);
+        setRestored(true);
+      }
     });
     return () => cancelAnimationFrame(frame);
   }, []);
@@ -137,9 +163,26 @@ function WorkloadWorkspaceInner({
           />
         </div>
         <div className="min-w-0 space-y-6 xl:col-span-7">
+          {sharedNotice ? (
+            <div
+              role="status"
+              className="rounded-lg border border-indigo-200 bg-indigo-50/80 px-4 py-2.5 text-xs text-indigo-950"
+            >
+              {sharedNotice}
+            </div>
+          ) : null}
+          {sharedWarning ? (
+            <div
+              role="alert"
+              className="rounded-lg border border-amber-200 bg-amber-50/80 px-4 py-2.5 text-xs text-amber-950"
+            >
+              {sharedWarning}
+            </div>
+          ) : null}
           <CostComparisonPanel
             analysis={analysis}
             hasDraftValidationIssues={hasDraftValidationIssues}
+            activeWorkload={activeWorkload}
           />
           <SavedWorkloadsPanel
             databaseConfigured={databaseConfigured}

@@ -15,7 +15,7 @@ Production-focused Next.js App Router web application for modeling monthly LLM t
 - **Session-Scoped Neon PostgreSQL Persistence + Browser Fallback:** Saves named workload profiles scoped to an anonymous `HttpOnly` cookie (`llm_optimizer_session`) in Neon PostgreSQL, falling back gracefully to `localStorage` when unconfigured or offline.
 - **Abuse Protection & Hard `$5/day` AI Budget Cap:** Atomic Neon-backed rate limiting on `/api/intake` and `/api/leads` plus a concurrency-safe `$5.00/day` UTC Gemini spend reservation system.
 - **Private Lead Capture & Optional Resend Notifications:** Persists review requests safely in `captured_leads` (with case-insensitive duplicate protection and zero public read endpoints), followed by optional confirmation and internal owner emails via Resend.
-- **Interactive Analytics:** Recharts spend comparison and per-lever contribution visualizations reflecting live deterministic outputs.
+- **Interactive Analytics & Shareable Result URLs:** Recharts spend comparison and per-lever contribution visualizations reflecting live deterministic outputs, plus a **Copy Shareable Link** action encoding strictly non-PII workload parameters in URL query strings.
 
 ---
 
@@ -184,6 +184,8 @@ Captured directly from the live production deployment at [https://llm-cost-optim
 - [RETRO.md](RETRO.md) — Engineering retrospective
 - [GTM.md](GTM.md) — Go-to-market strategy and validated vs. unvalidated assumptions
 - [UNIT_ECONOMICS.md](UNIT_ECONOMICS.md) — Free-tier infrastructure model and enforced `$5/day` AI spend cap
+- [METRICS.md](METRICS.md) — North Star metric, supporting input metrics, instrumentation plan, and pivot trigger
+- [LANDING_COPY.md](LANDING_COPY.md) — Hero copy, mocked social-proof placeholders, and five product FAQs
 - [CUSTOMER_CONVERSATIONS.md](CUSTOMER_CONVERSATIONS.md) — Customer discovery template (pending real-world interviews)
 
 ---
