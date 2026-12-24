@@ -11,6 +11,11 @@ export const MAX_LEAD_MESSAGE_LENGTH = 1500;
 
 const TYPO_TOP_LEVEL_DOMAINS = new Set([
   "con",
+  "cob",
+  "cim",
+  "cop",
+  "clm",
+  "cpm",
   "cmo",
   "ocm",
   "comm",
@@ -19,7 +24,43 @@ const TYPO_TOP_LEVEL_DOMAINS = new Set([
   "xom",
   "nett",
   "orgg",
+  "ogr",
+  "ogn",
 ]);
+
+const COMMON_PROVIDER_DOMAIN_TYPOS: Record<string, string> = {
+  "gmai.com": "gmail.com",
+  "gmial.com": "gmail.com",
+  "gmal.com": "gmail.com",
+  "gmaill.com": "gmail.com",
+  "gamil.com": "gmail.com",
+  "gnail.com": "gmail.com",
+  "gmali.com": "gmail.com",
+  "gmsil.com": "gmail.com",
+  "gmaik.com": "gmail.com",
+  "yaho.com": "yahoo.com",
+  "yahooo.com": "yahoo.com",
+  "yhoo.com": "yahoo.com",
+  "yahho.com": "yahoo.com",
+  "yaoo.com": "yahoo.com",
+  "yhaoo.com": "yahoo.com",
+  "hotmal.com": "hotmail.com",
+  "hotmai.com": "hotmail.com",
+  "hotmial.com": "hotmail.com",
+  "hotamil.com": "hotmail.com",
+  "hotmaill.com": "hotmail.com",
+  "homail.com": "hotmail.com",
+  "outlok.com": "outlook.com",
+  "outllok.com": "outlook.com",
+  "outloo.com": "outlook.com",
+  "otlook.com": "outlook.com",
+  "oulook.com": "outlook.com",
+  "iclod.com": "icloud.com",
+  "icoud.com": "icloud.com",
+  "iclould.com": "icloud.com",
+  "protonmai.com": "protonmail.com",
+  "protonmal.com": "protonmail.com",
+};
 
 const DOMAIN_LABEL_REGEX = /^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$/;
 const ALPHA_TLD_REGEX = /^[a-z]{2,24}$/;
@@ -74,6 +115,11 @@ export function validateWorkEmailPolicy(email: string): string | null {
 
   if (TYPO_TOP_LEVEL_DOMAINS.has(tld)) {
     return `Check the email domain (".${tld}" is not a valid top-level domain) and enter a valid work email address.`;
+  }
+
+  const suggestedProviderDomain = COMMON_PROVIDER_DOMAIN_TYPOS[domain];
+  if (suggestedProviderDomain) {
+    return `Check the email domain (did you mean "${suggestedProviderDomain}" instead of "${domain}"?) and enter a valid work email address.`;
   }
 
   return null;

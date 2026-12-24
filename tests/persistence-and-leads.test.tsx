@@ -358,11 +358,13 @@ describe("Neon persistence, API routes, and lead capture", () => {
     expect(readyLeadHtml).toContain("Submit Review Request");
   });
 
-  it("8. enforces consistent workEmail syntax and typo-TLD rejection on both schema and POST /api/leads", async () => {
+  it("8. enforces consistent workEmail syntax and typo-TLD / typo-provider rejection on both schema and POST /api/leads", async () => {
     const validEmails = [
       "alex@company.com",
+      "test@gmail.com",
       "First.Last+team@sub.acme.co.uk",
       "ops@northstar.ai",
+      "founder@custom-saas-domain.dev",
     ];
     for (const email of validEmails) {
       const res = leadCaptureRequestSchema.safeParse({
@@ -375,6 +377,13 @@ describe("Neon persistence, API routes, and lead capture", () => {
 
     const invalidEmails = [
       "test@gmail.con",
+      "test@gmai.cob",
+      "test@gmai.com",
+      "test@gmial.com",
+      "test@yaho.com",
+      "test@hotmal.com",
+      "ops@company.cim",
+      "ops@company.co.n",
       "ops@company.cmo",
       "ops@company.ocm",
       "ops@company.comm",
