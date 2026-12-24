@@ -9,6 +9,76 @@ export const MAX_LEAD_EMAIL_LENGTH = 254;
 export const MAX_LEAD_COMPANY_LENGTH = 160;
 export const MAX_LEAD_MESSAGE_LENGTH = 1500;
 
+const TYPO_TOP_LEVEL_DOMAINS = new Set([
+  "con",
+  "cmo",
+  "ocm",
+  "comm",
+  "coom",
+  "vom",
+  "xom",
+  "nett",
+  "orgg",
+]);
+
+const DOMAIN_LABEL_REGEX = /^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$/;
+const ALPHA_TLD_REGEX = /^[a-z]{2,24}$/;
+
+/**
+ * Validates email syntax and rejects malformed domains or common TLD typos
+ * (such as `.con` instead of `.com`). Syntax validation does not guarantee deliverability.
+ */
+export function validateWorkEmailPolicy(email: string): string | null {
+  const atIndex = email.indexOf("@");
+  if (atIndex <= 0 || atIndex !== email.lastIndexOf("@")) {
+    return "Enter a valid work email address.";
+  }
+
+  const localPart = email.slice(0, atIndex);
+  const domain = email.slice(atIndex + 1);
+
+  if (
+    localPart.length > 64 ||
+    localPart.startsWith(".") ||
+    localPart.endsWith(".") ||
+    localPart.includes("..")
+  ) {
+    return "Enter a valid work email address.";
+  }
+
+  if (
+    domain.length === 0 ||
+    domain.length > 253 ||
+    domain.startsWith(".") ||
+    domain.endsWith(".") ||
+    domain.includes("..")
+  ) {
+    return "Enter a valid work email domain.";
+  }
+
+  const labels = domain.split(".");
+  if (labels.length < 2) {
+    return "Enter a work email address with a valid domain (e.g. name@company.com).";
+  }
+
+  for (const label of labels) {
+    if (!DOMAIN_LABEL_REGEX.test(label)) {
+      return "Enter a valid work email domain.";
+    }
+  }
+
+  const tld = labels[labels.length - 1] ?? "";
+  if (!ALPHA_TLD_REGEX.test(tld)) {
+    return "Enter a work email address with a valid top-level domain.";
+  }
+
+  if (TYPO_TOP_LEVEL_DOMAINS.has(tld)) {
+    return `Check the email domain (".${tld}" is not a valid top-level domain) and enter a valid work email address.`;
+  }
+
+  return null;
+}
+
 function stripControlCharacters(input: string): string {
   let result = "";
   for (let i = 0; i < input.length; i += 1) {
@@ -84,7 +154,16 @@ export const leadCaptureRequestSchema = z.object({
         .max(
           MAX_LEAD_EMAIL_LENGTH,
           `Work email cannot exceed ${MAX_LEAD_EMAIL_LENGTH} characters.`,
-        ),
+        )
+        .superRefine((email, ctx) => {
+          const policyError = validateWorkEmailPolicy(email);
+          if (policyError) {
+            ctx.addIssue({
+              code: z.ZodIssueCode.custom,
+              message: policyError,
+            });
+          }
+        }),
     ),
   company: z
     .string()

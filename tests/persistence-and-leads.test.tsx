@@ -357,4 +357,64 @@ describe("Neon persistence, API routes, and lead capture", () => {
     expect(readyLeadHtml).toContain("Database Ready");
     expect(readyLeadHtml).toContain("Submit Review Request");
   });
+
+  it("8. enforces consistent workEmail syntax and typo-TLD rejection on both schema and POST /api/leads", async () => {
+    const validEmails = [
+      "alex@company.com",
+      "First.Last+team@sub.acme.co.uk",
+      "ops@northstar.ai",
+    ];
+    for (const email of validEmails) {
+      const res = leadCaptureRequestSchema.safeParse({
+        name: "Alex Rivera",
+        workEmail: email,
+        company: "Northstar AI",
+      });
+      expect(res.success).toBe(true);
+    }
+
+    const invalidEmails = [
+      "test@gmail.con",
+      "ops@company.cmo",
+      "ops@company.ocm",
+      "ops@company.comm",
+      "test@",
+      "@company.com",
+      "test@localhost",
+      "test..user@company.com",
+      "test@.com",
+      "test@company.123",
+      "plainaddress",
+    ];
+
+    for (const badEmail of invalidEmails) {
+      const schemaResult = leadCaptureRequestSchema.safeParse({
+        name: "Alex Rivera",
+        workEmail: badEmail,
+        company: "Northstar AI",
+      });
+      expect(schemaResult.success).toBe(false);
+
+      const apiRes = await postLead(
+        new Request("http://localhost:3000/api/leads", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            name: "Alex Rivera",
+            workEmail: badEmail,
+            company: "Northstar AI",
+          }),
+        }),
+      );
+      expect(apiRes.status).toBe(400);
+      const apiJson = (await apiRes.json()) as {
+        code: string;
+        issues?: Array<{ field: string; message: string }>;
+      };
+      expect(apiJson.code).toBe("VALIDATION_ERROR");
+      expect(apiJson.issues?.some((i) => i.field === "workEmail")).toBe(true);
+    }
+
+    expect(mockQuery).not.toHaveBeenCalled();
+  });
 });
