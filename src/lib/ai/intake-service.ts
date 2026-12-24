@@ -83,6 +83,9 @@ export interface IntakeServiceDependencies {
   config?: GeminiIntakeConfig | null;
   clientFactory?: (apiKey: string) => GeminiGenerateClient;
   logger?: IntakeLogger;
+  sleep?: (ms: number) => Promise<void>;
+  random?: () => number;
+  now?: () => number;
 }
 
 const DEFAULT_LOGGER: Required<IntakeLogger> = {
@@ -405,12 +408,115 @@ function classifyGeminiFailure(
   };
 }
 
-function isEligibleForFallback(parsed: ParsedUpstreamGeminiError): boolean {
-  // Fallback strictly and exclusively on HTTP 503 UNAVAILABLE (never on 400, 401, 403, 429, or timeouts).
+const SECONDARY_FALLBACK_MODELS = [
+  "gemini-3.1-flash-lite",
+  "gemini-3.8-flash",
+] as const;
+
+const MAX_PRIMARY_TRANSIENT_RETRIES = 1;
+const RETRY_BASE_DELAY_MS = 300;
+const RETRY_JITTER_MS = 200;
+const MIN_REMAINING_MS_FOR_RETRY = 1_500;
+const MAX_RETRYABLE_429_DELAY_SECONDS = 3;
+
+function defaultSleep(ms: number): Promise<void> {
+  return new Promise((resolve) => setTimeout(resolve, ms));
+}
+
+function isRetryableTransientError(
+  error: unknown,
+  parsed: ParsedUpstreamGeminiError,
+): boolean {
+  if (
+    (error instanceof Error && error.name === "AbortError") ||
+    parsed.upstreamGrpcStatus === "DEADLINE_EXCEEDED"
+  ) {
+    return false;
+  }
+
+  if (
+    parsed.upstreamStatus === 503 ||
+    parsed.upstreamStatus === 500 ||
+    parsed.upstreamStatus === 502 ||
+    parsed.upstreamStatus === 504 ||
+    parsed.upstreamGrpcStatus === "UNAVAILABLE" ||
+    parsed.upstreamGrpcStatus === "INTERNAL"
+  ) {
+    return true;
+  }
+
+  if (
+    parsed.upstreamStatus === 429 ||
+    parsed.upstreamGrpcStatus === "RESOURCE_EXHAUSTED"
+  ) {
+    return (
+      parsed.retryAfterSeconds === undefined ||
+      parsed.retryAfterSeconds <= MAX_RETRYABLE_429_DELAY_SECONDS
+    );
+  }
+
+  return false;
+}
+
+function isEligibleForFallback(
+  error: unknown,
+  parsed: ParsedUpstreamGeminiError,
+): boolean {
+  // Never fallback on auth errors (401/403), invalid request (400), or timeouts.
+  if (
+    (error instanceof Error && error.name === "AbortError") ||
+    parsed.upstreamGrpcStatus === "DEADLINE_EXCEEDED" ||
+    parsed.upstreamStatus === 400 ||
+    parsed.upstreamStatus === 401 ||
+    parsed.upstreamStatus === 403 ||
+    parsed.upstreamGrpcStatus === "PERMISSION_DENIED" ||
+    parsed.upstreamGrpcStatus === "UNAUTHENTICATED"
+  ) {
+    return false;
+  }
+
+  // Fallback on 503/500/502/504 overload or 404 retired/missing model (never on 429 quota/rate-limit).
   return (
     parsed.upstreamStatus === 503 ||
-    parsed.upstreamGrpcStatus === "UNAVAILABLE"
+    parsed.upstreamStatus === 500 ||
+    parsed.upstreamStatus === 502 ||
+    parsed.upstreamStatus === 504 ||
+    parsed.upstreamStatus === 404 ||
+    parsed.upstreamGrpcStatus === "UNAVAILABLE" ||
+    parsed.upstreamGrpcStatus === "INTERNAL" ||
+    parsed.upstreamGrpcStatus === "NOT_FOUND"
   );
+}
+
+function buildFallbackChain(config: GeminiIntakeConfig): string[] {
+  if (!config.fallbackModel) {
+    return [];
+  }
+  const ordered = [config.fallbackModel, ...SECONDARY_FALLBACK_MODELS];
+  const unique: string[] = [];
+  for (const candidate of ordered) {
+    if (candidate && candidate !== config.model && !unique.includes(candidate)) {
+      unique.push(candidate);
+    }
+  }
+  return unique;
+}
+
+function computeBackoffDelayMs(
+  retryIndex: number,
+  parsed: ParsedUpstreamGeminiError,
+  randomFn: () => number,
+): number {
+  if (
+    parsed.retryAfterSeconds !== undefined &&
+    parsed.retryAfterSeconds > 0 &&
+    parsed.retryAfterSeconds <= MAX_RETRYABLE_429_DELAY_SECONDS
+  ) {
+    return parsed.retryAfterSeconds * 1_000;
+  }
+  const exp = RETRY_BASE_DELAY_MS * Math.pow(2, retryIndex);
+  const jitter = Math.round(Math.max(0, Math.min(1, randomFn())) * RETRY_JITTER_MS);
+  return exp + jitter;
 }
 
 async function callGeminiModelOnce(
@@ -581,8 +687,9 @@ export function reconcileExtractedWorkload(
 
 /**
  * Server-side AI workload extraction using Google's official @google/genai SDK
- * and Gemini Developer API. Performs at most one fallback attempt to
- * GEMINI_FALLBACK_MODEL exclusively on HTTP 503 UNAVAILABLE.
+ * and Gemini Developer API. Enforces a single overall timeout budget (`config.timeoutMs`),
+ * limited exponential-backoff retries with jitter on transient errors, and a bounded
+ * fallback chain when the primary model is unavailable.
  */
 export async function extractWorkloadFromPrompt(
   request: NaturalLanguageIntakeRequest,
@@ -614,6 +721,9 @@ export async function extractWorkloadFromPrompt(
 
   const logInfo = deps?.logger?.info ?? DEFAULT_LOGGER.info;
   const logError = deps?.logger?.error ?? DEFAULT_LOGGER.error;
+  const sleep = deps?.sleep ?? defaultSleep;
+  const randomFn = deps?.random ?? Math.random;
+  const nowFn = deps?.now ?? Date.now;
   const client = deps?.clientFactory
     ? deps.clientFactory(config.apiKey)
     : new GoogleGenAI({ apiKey: config.apiKey }).models;
@@ -621,77 +731,125 @@ export async function extractWorkloadFromPrompt(
   const systemInstruction = buildIntakeSystemPrompt();
   const userPrompt = buildIntakeUserPrompt(inputValidation.data.prompt);
 
+  const deadlineMs = nowFn() + config.timeoutMs;
+  const fallbackChain = buildFallbackChain(config);
+
   let handledByModel = config.model;
   let fallbackAttempted = false;
   let rawText: string | undefined;
   const attempts: AiCallAttemptUsage[] = [];
 
-  const primaryCall = await callGeminiModelOnce(
-    client,
-    config.model,
-    userPrompt,
-    systemInstruction,
-    config.timeoutMs,
-  );
+  let lastFailure: {
+    error: unknown;
+    parsed: ParsedUpstreamGeminiError;
+  } | null = null;
 
-  if (primaryCall.ok) {
-    rawText = primaryCall.rawText;
-    if (primaryCall.attemptUsage) {
-      attempts.push(primaryCall.attemptUsage);
-    }
-  } else {
-    const primaryParsed = parseUpstreamGeminiError(
-      primaryCall.error,
-      config.apiKey,
-    );
-
-    logError("[ai-intake] Gemini API request failed", {
-      attempt: "primary",
-      handledByModel: config.model,
-      fallbackConfigured: Boolean(config.fallbackModel),
-      fallbackWillAttempt:
-        Boolean(config.fallbackModel) && isEligibleForFallback(primaryParsed),
-      upstreamStatus: primaryParsed.upstreamStatus,
-      upstreamGrpcStatus: primaryParsed.upstreamGrpcStatus,
-      upstreamMessage: primaryParsed.upstreamMessage,
-      upstreamDetails: primaryParsed.upstreamDetails ?? null,
-      retryAfterSeconds: primaryParsed.retryAfterSeconds ?? null,
-      errorName:
-        primaryCall.error instanceof Error
-          ? primaryCall.error.name
-          : typeof primaryCall.error,
-    });
-
-    if (!config.fallbackModel || !isEligibleForFallback(primaryParsed)) {
-      return classifyGeminiFailure(
-        primaryCall.error,
-        primaryParsed,
-        config.timeoutMs,
-      );
+  // Step 1: Primary model (initial attempt + up to MAX_PRIMARY_TRANSIENT_RETRIES with backoff+jitter)
+  let primarySucceeded = false;
+  for (let retry = 0; retry <= MAX_PRIMARY_TRANSIENT_RETRIES; retry++) {
+    const remainingMs = deadlineMs - nowFn();
+    if (remainingMs <= 0) {
+      break;
     }
 
-    // One-time fallback strictly on HTTP 503 UNAVAILABLE
-    fallbackAttempted = true;
-    handledByModel = config.fallbackModel;
-
-    const fallbackCall = await callGeminiModelOnce(
+    const callResult = await callGeminiModelOnce(
       client,
-      config.fallbackModel,
+      config.model,
       userPrompt,
       systemInstruction,
-      config.timeoutMs,
+      remainingMs,
     );
 
-    if (!fallbackCall.ok) {
+    if (callResult.ok) {
+      rawText = callResult.rawText;
+      if (callResult.attemptUsage) {
+        attempts.push(callResult.attemptUsage);
+      }
+      primarySucceeded = true;
+      break;
+    }
+
+    const parsed = parseUpstreamGeminiError(callResult.error, config.apiKey);
+    lastFailure = { error: callResult.error, parsed };
+
+    const canRetryPrimary =
+      retry < MAX_PRIMARY_TRANSIENT_RETRIES &&
+      isRetryableTransientError(callResult.error, parsed);
+    const canFallback =
+      fallbackChain.length > 0 &&
+      isEligibleForFallback(callResult.error, parsed);
+
+    logError("[ai-intake] Gemini API request failed", {
+      attempt: retry === 0 ? "primary" : "primary_retry",
+      handledByModel: config.model,
+      fallbackConfigured: fallbackChain.length > 0,
+      fallbackWillAttempt: !canRetryPrimary && canFallback,
+      willRetryPrimary: canRetryPrimary,
+      upstreamStatus: parsed.upstreamStatus,
+      upstreamGrpcStatus: parsed.upstreamGrpcStatus,
+      upstreamMessage: parsed.upstreamMessage,
+      upstreamDetails: parsed.upstreamDetails ?? null,
+      retryAfterSeconds: parsed.retryAfterSeconds ?? null,
+      errorName:
+        callResult.error instanceof Error
+          ? callResult.error.name
+          : typeof callResult.error,
+    });
+
+    if (canRetryPrimary) {
+      const delayMs = computeBackoffDelayMs(retry, parsed, randomFn);
+      if (deadlineMs - nowFn() - delayMs >= MIN_REMAINING_MS_FOR_RETRY) {
+        await sleep(delayMs);
+        continue;
+      }
+    }
+
+    if (!canFallback) {
+      return classifyGeminiFailure(callResult.error, parsed, config.timeoutMs);
+    }
+    break;
+  }
+
+  // Step 2: Bounded fallback chain if primary did not succeed
+  if (!primarySucceeded) {
+    let fallbackSucceeded = false;
+
+    for (const fallbackModel of fallbackChain) {
+      const remainingMs = deadlineMs - nowFn();
+      if (remainingMs < MIN_REMAINING_MS_FOR_RETRY) {
+        break;
+      }
+
+      fallbackAttempted = true;
+      handledByModel = fallbackModel;
+
+      const fallbackCall = await callGeminiModelOnce(
+        client,
+        fallbackModel,
+        userPrompt,
+        systemInstruction,
+        remainingMs,
+      );
+
+      if (fallbackCall.ok) {
+        rawText = fallbackCall.rawText;
+        if (fallbackCall.attemptUsage) {
+          attempts.push(fallbackCall.attemptUsage);
+        }
+        fallbackSucceeded = true;
+        break;
+      }
+
       const fallbackParsed = parseUpstreamGeminiError(
         fallbackCall.error,
         config.apiKey,
       );
+      lastFailure = { error: fallbackCall.error, parsed: fallbackParsed };
 
       logError("[ai-intake] Gemini API fallback request failed", {
         attempt: "fallback",
         primaryModel: config.model,
-        handledByModel: config.fallbackModel,
+        handledByModel: fallbackModel,
         upstreamStatus: fallbackParsed.upstreamStatus,
         upstreamGrpcStatus: fallbackParsed.upstreamGrpcStatus,
         upstreamMessage: fallbackParsed.upstreamMessage,
@@ -703,16 +861,29 @@ export async function extractWorkloadFromPrompt(
             : typeof fallbackCall.error,
       });
 
-      return classifyGeminiFailure(
-        fallbackCall.error,
-        fallbackParsed,
-        config.timeoutMs,
-      );
+      if (!isEligibleForFallback(fallbackCall.error, fallbackParsed)) {
+        return classifyGeminiFailure(
+          fallbackCall.error,
+          fallbackParsed,
+          config.timeoutMs,
+        );
+      }
     }
 
-    rawText = fallbackCall.rawText;
-    if (fallbackCall.attemptUsage) {
-      attempts.push(fallbackCall.attemptUsage);
+    if (!fallbackSucceeded) {
+      if (lastFailure) {
+        return classifyGeminiFailure(
+          lastFailure.error,
+          lastFailure.parsed,
+          config.timeoutMs,
+        );
+      }
+      return {
+        ok: false,
+        code: "TIMEOUT",
+        httpStatus: 504,
+        message: `Gemini API request timed out after ${config.timeoutMs}ms. Please wait a moment and try again, or continue using the manual workload form.`,
+      };
     }
   }
 

@@ -16,9 +16,11 @@ import type { GeminiIntakeConfig } from "@/lib/env";
 const MOCK_GEMINI_CONFIG: GeminiIntakeConfig = {
   apiKey: "AIzaSy-test-mock-key-never-used-live",
   model: "gemini-3.5-flash-lite",
-  fallbackModel: "gemini-3.8-flash",
+  fallbackModel: "gemini-3.1-flash-lite",
   timeoutMs: 5_000,
 };
+
+const FAST_SLEEP = async () => {};
 
 function makeMockLogger() {
   const info = vi.fn(
@@ -395,8 +397,9 @@ describe("AI plain-English workload intake (Gemini Developer API)", () => {
     }
   });
 
-  it("9. performs one-time fallback to gemini-3.8-flash on 503 UNAVAILABLE and logs handled model", async () => {
+  it("9. retries transient 503 with exponential backoff and falls back to gemini-3.1-flash-lite when primary stays unavailable", async () => {
     const logger = makeMockLogger();
+    const sleepCalls: number[] = [];
     const validPayload = {
       fields: {
         currentProvider: { value: "openai", source: "explicit" },
@@ -434,26 +437,35 @@ describe("AI plain-English workload intake (Gemini Developer API)", () => {
         config: MOCK_GEMINI_CONFIG,
         clientFactory: fallbackMock.clientFactory,
         logger,
+        sleep: async (ms) => {
+          sleepCalls.push(ms);
+        },
+        random: () => 0.5,
       },
     );
 
-    expect(fallbackMock.generateContent).toHaveBeenCalledTimes(2);
+    // 1 initial primary attempt + 1 backoff retry on primary + 1 fallback attempt = 3 calls
+    expect(fallbackMock.generateContent).toHaveBeenCalledTimes(3);
+    expect(sleepCalls).toEqual([400]);
     expect(fallbackMock.generateContent.mock.calls[0]?.[0]?.model).toBe(
       "gemini-3.5-flash-lite",
     );
     expect(fallbackMock.generateContent.mock.calls[1]?.[0]?.model).toBe(
-      "gemini-3.8-flash",
+      "gemini-3.5-flash-lite",
+    );
+    expect(fallbackMock.generateContent.mock.calls[2]?.[0]?.model).toBe(
+      "gemini-3.1-flash-lite",
     );
 
     expect(result.ok).toBe(true);
     if (result.ok) {
-      expect(result.extraction.modelUsed).toBe("gemini-3.8-flash");
+      expect(result.extraction.modelUsed).toBe("gemini-3.1-flash-lite");
     }
 
     expect(logger.info).toHaveBeenCalledWith(
       "[ai-intake] Gemini extraction completed",
       expect.objectContaining({
-        handledByModel: "gemini-3.8-flash",
+        handledByModel: "gemini-3.1-flash-lite",
         attempt: "fallback",
         fallbackAttempted: true,
         primaryModel: "gemini-3.5-flash-lite",
@@ -461,7 +473,7 @@ describe("AI plain-English workload intake (Gemini Developer API)", () => {
     );
   });
 
-  it("10. returns safe 503 error and logs redacted details when both primary and fallback fail", async () => {
+  it("10. returns safe 503 error and logs redacted details when primary and all fallbacks fail", async () => {
     const logger = makeMockLogger();
     const { generateContent, clientFactory } = makeMockClientFactory(async () => {
       const err = Object.assign(
@@ -483,15 +495,21 @@ describe("AI plain-English workload intake (Gemini Developer API)", () => {
 
     const result = await extractWorkloadFromPrompt(
       { prompt: "I run 10,000 chat requests per month using GPT-5.4." },
-      { config: MOCK_GEMINI_CONFIG, clientFactory, logger },
+      { config: MOCK_GEMINI_CONFIG, clientFactory, logger, sleep: FAST_SLEEP },
     );
 
-    // Exactly 1 primary attempt + 1 fallback attempt = 2 total calls
-    expect(generateContent).toHaveBeenCalledTimes(2);
+    // 1 primary + 1 primary retry + 2 fallback models (gemini-3.1-flash-lite, gemini-3.8-flash) = 4 calls
+    expect(generateContent).toHaveBeenCalledTimes(4);
     expect(generateContent.mock.calls[0]?.[0]?.model).toBe(
       "gemini-3.5-flash-lite",
     );
-    expect(generateContent.mock.calls[1]?.[0]?.model).toBe("gemini-3.8-flash");
+    expect(generateContent.mock.calls[1]?.[0]?.model).toBe(
+      "gemini-3.5-flash-lite",
+    );
+    expect(generateContent.mock.calls[2]?.[0]?.model).toBe(
+      "gemini-3.1-flash-lite",
+    );
+    expect(generateContent.mock.calls[3]?.[0]?.model).toBe("gemini-3.8-flash");
 
     expect(result).toMatchObject({
       ok: false,
@@ -503,16 +521,86 @@ describe("AI plain-English workload intake (Gemini Developer API)", () => {
       expect(result.message).toContain("12s");
     }
 
-    expect(logger.error).toHaveBeenCalledTimes(2);
+    expect(logger.error).toHaveBeenCalledTimes(4);
     const loggedMeta = JSON.stringify(logger.error.mock.calls);
     expect(loggedMeta).toContain("503");
     expect(loggedMeta).toContain("UNAVAILABLE");
     expect(loggedMeta).toContain("BACKEND_OVERLOAD");
     expect(loggedMeta).toContain("gemini-3.5-flash-lite");
+    expect(loggedMeta).toContain("gemini-3.1-flash-lite");
     expect(loggedMeta).toContain("gemini-3.8-flash");
     expect(loggedMeta).not.toContain(MOCK_GEMINI_CONFIG.apiKey);
     expect(loggedMeta).not.toContain("secret-token-123");
     expect(loggedMeta).toContain("[REDACTED]");
+  });
+
+  it("11. recovers on primary retry for transient 500/503 without switching models", async () => {
+    const validPayload = {
+      fields: {
+        currentProvider: { value: "openai", source: "explicit" },
+        currentModelId: { value: "gpt-5.4", source: "explicit" },
+        monthlyRequests: { value: 50_000, source: "explicit" },
+        avgInputTokens: { value: 1_200, source: "explicit" },
+        avgOutputTokens: { value: 300, source: "explicit" },
+        taskType: { value: "chat", source: "explicit" },
+        qualityRequirement: { value: "balanced", source: "explicit" },
+        repeatedPrefixSharePercent: { value: 25, source: "explicit" },
+        batchEligibleSharePercent: { value: 10, source: "explicit" },
+      },
+      clarificationQuestions: [],
+    };
+    let calls = 0;
+    const { generateContent, clientFactory } = makeMockClientFactory(async () => {
+      calls += 1;
+      if (calls === 1) {
+        throw new ApiError({
+          status: 500,
+          message: JSON.stringify({
+            error: { code: 500, status: "INTERNAL", message: "Transient glitch" },
+          }),
+        });
+      }
+      return { text: JSON.stringify(validPayload) };
+    });
+
+    const result = await extractWorkloadFromPrompt(
+      { prompt: "I run 50,000 chat requests per month using GPT-5.4." },
+      { config: MOCK_GEMINI_CONFIG, clientFactory, sleep: FAST_SLEEP },
+    );
+
+    expect(generateContent).toHaveBeenCalledTimes(2);
+    expect(result.ok).toBe(true);
+    if (result.ok) {
+      expect(result.extraction.modelUsed).toBe("gemini-3.5-flash-lite");
+    }
+  });
+
+  it("12. respects overall 15s timeout budget across retries/fallback", async () => {
+    let nowMs = 1_000_000;
+    const { generateContent, clientFactory } = makeMockClientFactory(async () => {
+      // Simulate a slow attempt that consumes almost the entire 5_000ms budget
+      nowMs += 4_500;
+      throw new ApiError({
+        status: 503,
+        message: JSON.stringify({
+          error: { code: 503, status: "UNAVAILABLE", message: "Overloaded" },
+        }),
+      });
+    });
+
+    const result = await extractWorkloadFromPrompt(
+      { prompt: "I run 10,000 chat requests per month using GPT-5.4." },
+      {
+        config: MOCK_GEMINI_CONFIG,
+        clientFactory,
+        sleep: FAST_SLEEP,
+        now: () => nowMs,
+      },
+    );
+
+    // Remaining time (< 1,500ms) prevents sleeping/calling fallback indefinitely
+    expect(generateContent).toHaveBeenCalledTimes(1);
+    expect(result.ok).toBe(false);
   });
 
   it("11. keeps manual workload entry UI fully usable when GEMINI_API_KEY is unconfigured", () => {

@@ -1,7 +1,7 @@
 import { z } from "zod";
 
 export const DEFAULT_GEMINI_MODEL = "gemini-3.5-flash-lite";
-export const DEFAULT_GEMINI_FALLBACK_MODEL = "gemini-3.8-flash";
+export const DEFAULT_GEMINI_FALLBACK_MODEL = "gemini-3.1-flash-lite";
 export const DEFAULT_GEMINI_TIMEOUT_MS = 15_000;
 
 export const MAX_ALLOWED_AI_DAILY_SPEND_CAP_USD = 5;

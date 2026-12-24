@@ -8,11 +8,11 @@
 
 - `GEMINI_API_KEY`: Server-only Gemini Developer API key (never exposed to browser code).
 - `GEMINI_MODEL`: Primary Gemini model identifier (default: `gemini-3.5-flash-lite`).
-- `GEMINI_FALLBACK_MODEL`: One-time fallback Gemini model used **only** when the primary model returns HTTP `503 UNAVAILABLE` (default: `gemini-3.8-flash`).
-- `GEMINI_TIMEOUT_MS`: Server request timeout in milliseconds per attempt (default: `15000`, clamped `1000..60000`).
+- `GEMINI_FALLBACK_MODEL`: Primary fallback Gemini model used on transient `503`/`500`/`502`/`504`, short `429`, or `404` model errors (default: `gemini-3.1-flash-lite`, with `gemini-3.8-flash` as secondary backup when time remains within `GEMINI_TIMEOUT_MS`).
+- `GEMINI_TIMEOUT_MS`: Overall server request timeout in milliseconds across retries and fallbacks (default: `15000`, clamped `1000..60000`).
 
 **Free-Tier Model Selection:**
-- **`gemini-3.5-flash-lite`** (primary) and **`gemini-3.8-flash`** (one-time `503` fallback) are verified as available on Google's **Free Tier** in the official Gemini Developer API pricing and rate-limit documentation:
+- **`gemini-3.5-flash-lite`** (primary), **`gemini-3.1-flash-lite`** (first fallback), and **`gemini-3.8-flash`** (secondary fallback) are verified active in Google's Gemini Developer API `v1beta/models` catalog:
   - https://ai.google.dev/gemini-api/docs/models
   - https://ai.google.dev/gemini-api/docs/pricing
   - https://ai.google.dev/gemini-api/docs/rate-limits
