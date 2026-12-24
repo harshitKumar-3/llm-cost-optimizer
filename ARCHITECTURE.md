@@ -112,3 +112,7 @@ All database, AI, rate-limit, and email secrets (`DATABASE_URL`, `GEMINI_API_KEY
 
 ### Optional Transactional Email (`src/lib/email/`)
 - After `POST /api/leads` persists a lead in Neon, it optionally sends a confirmation email to the submitter and an internal notification to `RESEND_OWNER_EMAIL` via Resend **only** when `RESEND_API_KEY` and a verified `RESEND_FROM_EMAIL` are configured. Lead persistence always succeeds independently of email delivery status.
+
+### PII-Free Shareable Result URLs (`src/lib/storage/share-url.ts`)
+- `encodeWorkloadShareParams()` and `buildShareableWorkloadUrl()` serialize **only** the 9 non-PII `WorkloadInput` fields (`share=1`, `provider`, `model`, `requests`, `inputTokens`, `outputTokens`, `task`, `quality`, `prefixPct`, `batchPct`) into query parameters, explicitly stripping names, emails, companies, session IDs, saved profile names, and database IDs.
+- `parseSharedWorkloadFromSearch()` enforces `MAX_SHARE_QUERY_LENGTH` (`1,024` characters) and validates decoded parameters with `workloadInputSchema` before `WorkloadWorkspace` restores them and recomputes deterministic results client-side. Malformed or oversized links fail safely with a warning banner.

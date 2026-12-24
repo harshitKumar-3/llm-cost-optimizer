@@ -1,6 +1,6 @@
 # Build Log (`BUILD_LOG.md`)
 
-> **Honesty & Git Evidence Disclosure:** This build log reconstructs the development progression of **LLM Cost Optimizer** from verified workspace milestones and actual Git repository history. The repository currently contains **2 commits** (`99e2840` and `5dcc2c7`), both authored on `2026-12-23`. Accordingly, **the five-distinct-day Git commit requirement is explicitly unmet** in Git history; no synthetic or backdated commits have been created.
+> **Honesty & Git Evidence Disclosure:** This build log reconstructs the development progression of **LLM Cost Optimizer** from verified workspace milestones and actual Git repository history. The repository currently contains **11 commits** authored across **3 distinct calendar dates** (`2026-12-23`, `2026-12-24`, and `2026-12-25`). Accordingly, **the five-distinct-day Git commit requirement is explicitly unmet** in Git history; no synthetic or backdated commits have been created.
 
 ---
 
@@ -8,14 +8,23 @@
 
 | Commit | Timestamp | Message |
 | :--- | :--- | :--- |
-| `99e2840` (`99e284084937d40d8ddab882481acb174f4e914f`) | `2026-12-23 21:22:18 +0530` | `feat: build LLM Cost Optimizer with Neon persistence, Gemini intake, abuse protection, and CI/CD` |
-| `5dcc2c7` (`5dcc2c796ad9fb4d92af83b23f3a11c0e7ecef01`) | `2026-12-23 22:45:09 +0530` | `fix(ui): resolve responsive layout overlaps, mobile header overflow, and chart label collisions` |
+| `99e2840` | `2026-12-23 21:22:18 +0530` | `feat: build LLM Cost Optimizer with Neon persistence, Gemini intake, abuse protection, and CI/CD` |
+| `5dcc2c7` | `2026-12-23 22:45:09 +0530` | `fix(ui): resolve responsive layout overlaps, mobile header overflow, and chart label collisions` |
+| `8669f02` | `2026-12-23 23:08:23 +0530` | `docs: complete assignment documentation and evidence` |
+| `2c8d754` | `2026-12-23 23:23:51 +0530` | `perf(ui): lazy-load charts and lead form, remove hydration remount, and fix a11y diagnostics` |
+| `6da6127` | `2026-12-24 23:01:19 +0530` | `fix(ai): add bounded retries with jitter, 15s deadline, and gemini-3.1-flash-lite fallback` |
+| `82316e1` | `2026-12-24 23:17:28 +0530` | `fix(validation): reject malformed work email domains` |
+| `c3c9894` | `2026-12-24 23:22:55 +0530` | `fix(validation): detect common email domain typos` |
+| `8ea0372` | `2026-12-24 23:28:30 +0530` | `fix(validation): reject cod email typo domain` |
+| `f8502f1` | `2026-12-24 23:51:42 +0530` | `feat: add PII-free shareable result URLs, METRICS.md, and LANDING_COPY.md` |
+| `218997e` | `2026-12-25 00:22:36 +0530` | `fix(ui): improve visibility and placement of Copy Shareable Link button` |
+| `8ea5f36` | `2026-12-25 01:52:46 +0530` | `docs: add final demo video link to README` |
 
 ---
 
 ## Six-Day Assignment Milestone Reconstruction
 
-Although the repository history was committed in two consolidated pushes on `2026-12-23`, the implementation progressed across six distinct engineering phases matching the assignment sequence:
+Although the repository history spans 11 commits across 3 calendar dates (`2026-12-23` to `2026-12-25`), the implementation progressed across six distinct engineering phases matching the assignment sequence:
 
 ### Phase / Day 1 — Foundation, Tooling & Application Shell
 - Initialized Next.js App Router with strict TypeScript, Tailwind CSS v4, ESLint 9, Zod, Recharts, Vitest, and `.env.example`.
