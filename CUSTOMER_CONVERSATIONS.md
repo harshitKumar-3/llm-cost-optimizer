@@ -3,7 +3,7 @@
 **Interview status:** 3 of 3 interviews completed  
 **Interview period:** December 26, 2026  
 **Research method:** Short, semi-structured text interviews  
-**Important consent note:** All three participants answered the interview questions. However, the chats provided here do not explicitly confirm permission to publish participants' names and identifiable direct quotes in the assignment. Confirm that permission with each participant before submitting this document with their names. If permission is not granted, replace names with anonymized labels (Participant 1, Participant 2, Participant 3).
+**Important consent note:** All three participants answered the interview questions. Because explicit permission to publish participants' real names was not confirmed in the chat records, all participants have been anonymized as Participant 1, Participant 2, and Participant 3, with identifiable employer and university details removed.
 
 ## Interview objectives
 
@@ -26,20 +26,20 @@ The interviews used questions from this list, with follow-ups where needed:
 
 ---
 
-## Interview 1: Abhijeet Sharma
+## Interview 1: Participant 1
 
-**Role:** Data Analyst at Algions Labs Private Limited  
-**Education:** B.Tech in Computer Science, Lovely Professional University  
+**Role:** Data Analyst  
+**Education:** B.Tech in Computer Science  
 **Date:** December 26, 2026  
 **Duration:** Approximately 15 minutes  
 **Method:** WhatsApp text interview  
 **API provider:** OpenAI API  
 **Monthly API spend:** Approximately ₹850–₹1,700 (paid personally)  
-**Consent:** Interview completed. Permission to include the participant's name and identifiable quotes in the submitted document still needs confirmation.
+**Consent:** Interview completed. Participant anonymized as Participant 1.
 
 ### Summary
 
-Abhijeet uses the OpenAI API in his Medicare Disease Risk Analyser project and for coding, project testing, task automation, and experimenting with AI features. He pays for API usage through his personal OpenAI account. His main difficulty is keeping track of usage and avoiding unexpected charges. He regularly checks the OpenAI usage dashboard and sets spending limits to manage costs.
+Participant 1 uses the OpenAI API in a disease risk-analysis project and for coding, project testing, task automation, and experimenting with AI features. He pays for API usage through his personal OpenAI account. His main difficulty is keeping track of usage and avoiding unexpected charges. He regularly checks the OpenAI usage dashboard and sets spending limits to manage costs.
 
 He has also tried cheaper models and other providers. Although these options can reduce costs, he sometimes finds their response quality lower. He believes a comparison tool that estimates costs and recommends suitable models would help him make better choices. His preferred capability is automatic model switching based on cost and response quality.
 
@@ -59,7 +59,7 @@ Add model comparison and cost estimation, spending visibility and limits, and a 
 
 ---
 
-## Interview 2: Harsh Jaiswal
+## Interview 2: Participant 2
 
 **Role:** Full Stack Developer (freelance)  
 **Date:** December 26, 2026  
@@ -67,11 +67,11 @@ Add model comparison and cost estimation, spending visibility and limits, and a 
 **Method:** WhatsApp text interview  
 **API provider:** Gemini API through Firebase GenAI  
 **Monthly API spend:** Approximately ₹1,000–₹2,000 (paid API key)  
-**Consent:** Interview completed. Permission to include the participant's name and identifiable quotes in the submitted document still needs confirmation.
+**Consent:** Interview completed. Participant anonymized as Participant 2.
 
 ### Summary
 
-Harsh mainly works on freelance web and app development projects. He uses a paid Gemini API key across many of his projects, including an AI food-item description generator and a food-item image generator. He estimates that he spends around ₹1,000–₹2,000 per month.
+Participant 2 mainly works on freelance web and app development projects. He uses a paid Gemini API key across many of his projects, including an AI food-item description generator and a food-item image generator. He estimates that he spends around ₹1,000–₹2,000 per month.
 
 He does not report difficulty tracking usage because Firebase GenAI provides a dashboard that makes usage easy to monitor. However, comparing the costs of different AI models is still something he has to do manually. He has not tried other providers because he considers Gemini the cheapest option for his needs. He said that a tool for comparing model costs and testing options together would save time and effort.
 
@@ -91,18 +91,18 @@ Provide side-by-side model cost comparisons and a way to test multiple models fr
 
 ---
 
-## Interview 3: Rishabh Srivastava
+## Interview 3: Participant 3
 
 **Role:** Web Development Intern and freelancer  
 **Date:** December 26, 2026  
 **Method:** Text interview  
 **API providers:** OpenAI and Gemini (has used both free and paid plans; sometimes pays for usage with his own API keys)  
 **Monthly API spend:** Approximately ₹800–₹1,200  
-**Consent:** Interview completed. Permission to include the participant's name and identifiable quotes in the submitted document still needs confirmation.
+**Consent:** Interview completed. Participant anonymized as Participant 3.
 
 ### Summary
 
-Rishabh builds websites and works on both frontend and backend development. He uses OpenAI and Gemini APIs a few times a week, mainly to add AI features, test API integrations, and experiment with different models. His monthly spend varies with project and testing activity, and he estimates it at around ₹800–₹1,200.
+Participant 3 builds websites and works on both frontend and backend development. He uses OpenAI and Gemini APIs a few times a week, mainly to add AI features, test API integrations, and experiment with different models. His monthly spend varies with project and testing activity, and he estimates it at around ₹800–₹1,200.
 
 He sometimes finds it difficult to track API costs and decide which model is suitable without spending too much. He checks OpenAI or Gemini dashboards himself and uses no separate tracking tool. He has tried cheaper models and finds them suitable for basic tasks, but their response quality is sometimes lower than that of more expensive models. He wants to compare cost and quality before choosing a model.
 
@@ -134,9 +134,9 @@ Add real-time API spend tracking and model comparisons that help users evaluate 
 
 ### Differences observed
 
-- Abhijeet already monitors usage and sets spending limits, but wants quality-aware automatic model switching.
-- Harsh finds Firebase GenAI's usage dashboard sufficient for tracking, but still compares model costs manually.
-- Rishabh checks provider dashboards manually and specifically wants real-time spending visibility.
+- Participant 1 already monitors usage and sets spending limits, but wants quality-aware automatic model switching.
+- Participant 2 finds Firebase GenAI's usage dashboard sufficient for tracking, but still compares model costs manually.
+- Participant 3 checks provider dashboards manually and specifically wants real-time spending visibility.
 
 ### Product implications
 
