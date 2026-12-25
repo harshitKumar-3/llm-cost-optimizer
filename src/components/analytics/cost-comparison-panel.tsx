@@ -30,12 +30,14 @@ import {
   formatCurrencyUsd,
   formatInteger,
 } from "@/lib/utils/format";
+import type { PortfolioOptimizationSummary } from "@/lib/cost-engine/portfolio";
 import type { CostOptimizationAnalysis, WorkloadInput } from "@/types";
 
 interface CostComparisonPanelProps {
   analysis: CostOptimizationAnalysis;
   hasDraftValidationIssues: boolean;
   activeWorkload?: WorkloadInput;
+  portfolio?: PortfolioOptimizationSummary;
 }
 
 function CostChartsSkeleton({
@@ -114,15 +116,60 @@ export function CostComparisonPanel({
   analysis,
   hasDraftValidationIssues,
   activeWorkload,
+  portfolio,
 }: CostComparisonPanelProps) {
   const [copyState, setCopyState] = useState<"idle" | "copied" | "error">(
     "idle",
   );
-  const isCalculated = analysis.status === "calculated";
+  const isPortfolio = Boolean(portfolio && portfolio.totalLines > 1);
+
+  const displayedCurrentSpend = isPortfolio
+    ? portfolio!.totalCurrentMonthlySpendUsd
+    : analysis.currentMonthlySpendUsd;
+  const displayedOptimizedSpend = isPortfolio
+    ? portfolio!.totalOptimizedMonthlySpendUsd
+    : analysis.optimizedMonthlySpendUsd;
+  const displayedMonthlySavings = isPortfolio
+    ? portfolio!.totalMonthlySavingsUsd
+    : analysis.monthlySavingsUsd;
+  const displayedAnnualSavings = isPortfolio
+    ? portfolio!.totalAnnualSavingsUsd
+    : analysis.annualSavingsUsd;
+  const displayedSavingsPercent = isPortfolio
+    ? portfolio!.totalSavingsPercent
+    : analysis.savingsPercent;
+  const displayedTotalTokens = isPortfolio
+    ? portfolio!.totalMonthlyInputTokens + portfolio!.totalMonthlyOutputTokens
+    : analysis.baseline.monthlyInputTokens +
+      analysis.baseline.monthlyOutputTokens;
+
+  const isCalculated = isPortfolio
+    ? portfolio!.calculatedLines > 0
+    : analysis.status === "calculated";
   const hasSavings =
     isCalculated &&
-    analysis.monthlySavingsUsd !== null &&
-    analysis.monthlySavingsUsd > 0;
+    displayedMonthlySavings !== null &&
+    displayedMonthlySavings > 0;
+
+  const chartAnalysis: CostOptimizationAnalysis =
+    isPortfolio && portfolio && portfolio.calculatedLines > 0
+      ? {
+          ...analysis,
+          status: "calculated",
+          currentMonthlySpendUsd: portfolio.totalCurrentMonthlySpendUsd,
+          optimizedMonthlySpendUsd: portfolio.totalOptimizedMonthlySpendUsd,
+          monthlySavingsUsd: portfolio.totalMonthlySavingsUsd,
+          annualSavingsUsd: portfolio.totalAnnualSavingsUsd,
+          savingsPercent: portfolio.totalSavingsPercent,
+          perLeverSavings: {
+            modelDowngradeUsd: portfolio.aggregatedLeverSavingsUsd.modelDowngrade,
+            promptCachingUsd: portfolio.aggregatedLeverSavingsUsd.promptCaching,
+            batchProcessingUsd: portfolio.aggregatedLeverSavingsUsd.batchProcessing,
+            committedCapacityUsd:
+              portfolio.aggregatedLeverSavingsUsd.committedCapacity,
+          },
+        }
+      : analysis;
 
   async function handleCopyShareLink() {
     if (!activeWorkload || typeof window === "undefined") {
@@ -157,12 +204,30 @@ export function CostComparisonPanel({
             <CardTitle>Live Cost &amp; Optimization Summary</CardTitle>
           </div>
           <CardDescription>
-            Deterministic calculations updated live from verified official rate
-            cards for{" "}
-            <span className="font-medium text-slate-700">
-              {analysis.baseline.providerName} · {analysis.baseline.displayName}
-            </span>
-            .
+            {isPortfolio && portfolio ? (
+              <>
+                Aggregated deterministic spend across{" "}
+                <span className="font-medium text-slate-700">
+                  {portfolio.totalLines} workload lines
+                </span>{" "}
+                (active line:{" "}
+                <span className="font-medium text-slate-700">
+                  {analysis.baseline.providerName} ·{" "}
+                  {analysis.baseline.displayName}
+                </span>
+                ).
+              </>
+            ) : (
+              <>
+                Deterministic calculations updated live from verified official
+                rate cards for{" "}
+                <span className="font-medium text-slate-700">
+                  {analysis.baseline.providerName} ·{" "}
+                  {analysis.baseline.displayName}
+                </span>
+                .
+              </>
+            )}
           </CardDescription>
         </div>
 
@@ -228,12 +293,14 @@ export function CostComparisonPanel({
               Current Monthly Spend
             </p>
             <p className="mt-1 font-mono text-lg font-semibold text-slate-900">
-              {analysis.currentMonthlySpendUsd !== null
-                ? formatCurrencyUsd(analysis.currentMonthlySpendUsd)
+              {displayedCurrentSpend !== null
+                ? formatCurrencyUsd(displayedCurrentSpend)
                 : "Unavailable"}
             </p>
             <p className="mt-0.5 text-[11px] text-slate-500">
-              {formatModelTierLabel(analysis.baseline.tier)} baseline
+              {isPortfolio && portfolio
+                ? `${portfolio.calculatedLines} of ${portfolio.totalLines} lines priced`
+                : `${formatModelTierLabel(analysis.baseline.tier)} baseline`}
             </p>
           </div>
 
@@ -242,14 +309,16 @@ export function CostComparisonPanel({
               Optimized Monthly Spend
             </p>
             <p className="mt-1 font-mono text-lg font-semibold text-indigo-700">
-              {analysis.optimizedMonthlySpendUsd !== null
-                ? formatCurrencyUsd(analysis.optimizedMonthlySpendUsd)
+              {displayedOptimizedSpend !== null
+                ? formatCurrencyUsd(displayedOptimizedSpend)
                 : "Unavailable"}
             </p>
             <p className="mt-0.5 truncate text-[11px] text-slate-500">
-              {analysis.bestOption
-                ? analysis.bestOption.displayName
-                : "Requires pricing"}
+              {isPortfolio && portfolio
+                ? `${portfolio.totalLines} combined workload lines`
+                : analysis.bestOption
+                  ? analysis.bestOption.displayName
+                  : "Requires pricing"}
             </p>
           </div>
 
@@ -258,8 +327,8 @@ export function CostComparisonPanel({
               Monthly Savings
             </p>
             <p className="mt-1 font-mono text-lg font-semibold text-emerald-700">
-              {analysis.monthlySavingsUsd !== null
-                ? formatCurrencyUsd(analysis.monthlySavingsUsd)
+              {displayedMonthlySavings !== null
+                ? formatCurrencyUsd(displayedMonthlySavings)
                 : "Unavailable"}
             </p>
             <p className="mt-0.5 text-[11px] text-slate-500">
@@ -272,8 +341,8 @@ export function CostComparisonPanel({
               Annual Savings
             </p>
             <p className="mt-1 font-mono text-lg font-semibold text-emerald-700">
-              {analysis.annualSavingsUsd !== null
-                ? formatCurrencyUsd(analysis.annualSavingsUsd)
+              {displayedAnnualSavings !== null
+                ? formatCurrencyUsd(displayedAnnualSavings)
                 : "Unavailable"}
             </p>
             <p className="mt-0.5 text-[11px] text-slate-500">
@@ -292,19 +361,68 @@ export function CostComparisonPanel({
               />
             </div>
             <p className="mt-1 font-mono text-lg font-semibold text-slate-900">
-              {analysis.savingsPercent !== null
-                ? `${analysis.savingsPercent.toFixed(1)}%`
+              {displayedSavingsPercent !== null
+                ? `${displayedSavingsPercent.toFixed(1)}%`
                 : "Unavailable"}
             </p>
             <p className="mt-0.5 text-[11px] text-slate-500">
-              {formatCompactNumber(
-                analysis.baseline.monthlyInputTokens +
-                  analysis.baseline.monthlyOutputTokens,
-              )}{" "}
-              tokens/mo
+              {formatCompactNumber(displayedTotalTokens)} tokens/mo
             </p>
           </div>
         </div>
+
+        {isPortfolio && portfolio ? (
+          <div className="rounded-lg border border-slate-200/90 bg-slate-50/50 p-3.5">
+            <div className="mb-2 flex items-center justify-between gap-2">
+              <p className="text-xs font-semibold text-slate-900">
+                Per-Workload Line Summary ({portfolio.totalLines} lines)
+              </p>
+              {portfolio.unavailableLines > 0 ? (
+                <span className="text-[11px] font-medium text-amber-700">
+                  {portfolio.unavailableLines} line(s) missing verified pricing
+                </span>
+              ) : null}
+            </div>
+            <div className="space-y-1.5">
+              {portfolio.lines.map((item) => (
+                <div
+                  key={item.id}
+                  className="flex flex-wrap items-center justify-between gap-2 rounded-md border border-slate-200/80 bg-white px-3 py-2 text-[11px]"
+                >
+                  <div className="min-w-0">
+                    <span className="font-semibold text-slate-900">
+                      {item.label}
+                    </span>{" "}
+                    <span className="text-slate-500">
+                      ({item.analysis.baseline.displayName} →{" "}
+                      {item.analysis.bestOption?.displayName ?? "Unavailable"})
+                    </span>
+                  </div>
+                  <div className="flex shrink-0 items-center gap-3 font-mono">
+                    <span className="text-slate-700">
+                      {item.analysis.currentMonthlySpendUsd !== null
+                        ? formatCurrencyUsd(item.analysis.currentMonthlySpendUsd)
+                        : "N/A"}
+                    </span>
+                    <span className="text-slate-400">→</span>
+                    <span className="font-semibold text-indigo-700">
+                      {item.analysis.optimizedMonthlySpendUsd !== null
+                        ? formatCurrencyUsd(
+                            item.analysis.optimizedMonthlySpendUsd,
+                          )
+                        : "N/A"}
+                    </span>
+                    <span className="font-semibold text-emerald-700">
+                      {item.analysis.monthlySavingsUsd !== null
+                        ? `-${formatCurrencyUsd(item.analysis.monthlySavingsUsd)}`
+                        : "Unavailable"}
+                    </span>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        ) : null}
 
         {/* Status / Honest Explanation Banner */}
         {!isCalculated ? (
@@ -397,9 +515,9 @@ export function CostComparisonPanel({
         {/* Recharts Visualizations (lazy-loaded client chunk; lightweight fallback when unavailable) */}
         {isCalculated ? (
           hasSavings ? (
-            <DynamicCostCharts analysis={analysis} />
+            <DynamicCostCharts analysis={chartAnalysis} />
           ) : (
-            <DynamicCostChartsZeroSavings analysis={analysis} />
+            <DynamicCostChartsZeroSavings analysis={chartAnalysis} />
           )
         ) : (
           <div className="rounded-xl border border-dashed border-slate-300 bg-slate-50/80 p-5 text-center">
