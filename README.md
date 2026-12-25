@@ -182,6 +182,7 @@ Captured directly from the live production deployment at [https://llm-cost-optim
 - [PROMPTS.md](PROMPTS.md) — Gemini Developer API prompt contract and extraction schema
 - [TESTS.md](TESTS.md) — Automated Vitest suites (10 files, 75 tests), GitHub Actions CI run, and production smoke test results
 - [BUILD_LOG.md](BUILD_LOG.md) — Six-day milestone reconstruction and verified Git commit history
+- [DEVLOG.md](DEVLOG.md) — Engineering development log, debugging notes, and decisions
 - [RETRO.md](RETRO.md) — Engineering retrospective
 - [GTM.md](GTM.md) — Go-to-market strategy and validated vs. unvalidated assumptions
 - [UNIT_ECONOMICS.md](UNIT_ECONOMICS.md) — Free-tier infrastructure model and enforced `$5/day` AI spend cap
