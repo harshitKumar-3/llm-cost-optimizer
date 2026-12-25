@@ -1,95 +1,150 @@
-# Customer Conversations (`CUSTOMER_CONVERSATIONS.md`)
+# Customer Conversations — LLM Cost Optimizer
 
-> **Status: INCOMPLETE — Pending Real-World Interviews (`0 of 3` Completed)**
-> No genuine customer discovery interviews, participant names, spend figures, dates, or quotes have been recorded yet. Per assignment integrity rules, **no synthetic or fabricated interviews have been added**.
+**Interview status:** 3 of 3 interviews completed  
+**Interview period:** December 26, 2026  
+**Research method:** Short, semi-structured text interviews  
+**Important consent note:** All three participants answered the interview questions. However, the chats provided here do not explicitly confirm permission to publish participants' names and identifiable direct quotes in the assignment. Confirm that permission with each participant before submitting this document with their names. If permission is not granted, replace names with anonymized labels (Participant 1, Participant 2, Participant 3).
 
----
+## Interview objectives
 
-## 10–15 Minute Customer Discovery Questionnaire
+The interviews were conducted to understand how developers use paid LLM APIs, how they monitor API spending, how they choose models, and which cost-optimization capabilities would be useful.
 
-**Target Participants:** Engineers, technical founders, or FinOps/product leads who currently pay for LLM API usage in production or active staging.
+## Interview questions
 
-1. **Consent, Role & Company Stage (1–2 min):**
-   - Ask for explicit **consent** to take notes / record and include anonymized findings in your assignment research.
-   - What is your actual role, and what stage is your company or team at (e.g., indie/bootstrapped, Seed, Series A/B, agency)?
-2. **Paid LLM Providers & Monthly Spend (1–2 min):**
-   - Which LLM APIs or hosted providers do you currently pay for (e.g., OpenAI, Anthropic, Google Gemini, Mistral, DeepSeek, Together AI)?
-   - Roughly how much do you spend per month on LLM APIs? *(Optional — note "Declined exact figure" or a broad range if they prefer not to share.)*
-3. **Cost Monitoring & Optimization Workflow (2–3 min):**
-   - How do you currently monitor, forecast, or estimate LLM costs before and after shipping a feature?
-4. **Biggest Cost-Related Problems (2–3 min):**
-   - What is the most frustrating or surprising LLM cost problem you have run into recently?
-5. **Optimization Levers Actually Used (2–3 min):**
-   - Do you currently switch/downgrade models, use prompt caching, use Batch APIs, or route traffic across tiers? What stops you from using the ones you skip?
-6. **Live Reaction to LLM Cost Optimizer (`https://llm-cost-optimizer-taupe.vercel.app`) (3–4 min):**
-   - *(Show or have them try the live app with one of their real workloads, or describe the concept if they are on mobile.)*
-   - What is immediately useful? What feels confusing, missing, or untrustworthy? Would you use this before choosing a model or pitching a migration?
+The interviews used questions from this list, with follow-ups where needed:
 
----
-
-## Recording Process (After Each Interview)
-
-1. Confirm **participant consent** (to record or use anonymized research notes) before starting.
-2. Write down raw notes immediately while details are fresh; **capture at least 3 exact, unedited direct quotes in quotation marks for EACH participant**.
-3. Fill out **Participant 1**, **Participant 2**, and **Participant 3** below without smoothing over negative or critical feedback.
-4. Ensure each participant record includes **role, company stage, paid LLM API providers, approximate monthly spend** (or declined), **at least 3 verbatim quotes**, **one surprising finding**, and **one product change suggested by that participant**.
-5. Only update the status banner at the top to `COMPLETE` once all 3 genuine records are filled in.
+1. Could you briefly introduce yourself and describe your current role and projects?
+2. Do you use AI APIs such as OpenAI, Gemini, or Anthropic?
+3. Do you use your own paid API keys and pay for API usage yourself?
+4. How often do you use these APIs, and what do you mainly use them for?
+5. Approximately how much do you spend on the APIs per month?
+6. Do you face difficulties managing API costs, tracking usage, or choosing a suitable model?
+7. How do you currently track API usage and manage spending?
+8. Have you tried cheaper models or other providers? How was the experience?
+9. Would a tool that compares models, estimates costs, and recommends suitable options be useful? Why?
+10. What feature would you most like to see in an LLM cost-optimization tool?
 
 ---
 
-## Interview Records (`0 of 3` Completed)
+## Interview 1: Abhijeet Sharma
 
-### Participant 1 — *[Pending Real Interview]*
-- **Date:** *YYYY-MM-DD*
-- **Participant Consent (to record / use anonymized research notes):** *[Yes / No — specify scope]*
-- **Participant (with consent) / Role / Company Stage:** *[Blank]*
-- **Paid LLM API Providers:** *[Blank]*
-- **Approximate Monthly API Spend:** *[Blank — or "Declined exact figure"]*
-- **How They Monitor & Optimize Costs:** *[Blank]*
-- **Biggest Cost-Related Problem:** *[Blank]*
-- **Levers Used (Model Switching / Caching / Batching / Routing):** *[Blank]*
-- **Reaction to LLM Cost Optimizer (`https://llm-cost-optimizer-taupe.vercel.app`):** *[Blank]*
-- **Verbatim Direct Quotes (At Least 3 Required):**
-  1. *"[Exact quote 1]"*
-  2. *"[Exact quote 2]"*
-  3. *"[Exact quote 3]"*
-- **One Surprising Finding:** *[Blank]*
-- **One Product Change Suggested by This Participant:** *[Blank]*
+**Role:** Data Analyst at Algions Labs Private Limited  
+**Education:** B.Tech in Computer Science, Lovely Professional University  
+**Date:** December 26, 2026  
+**Duration:** Approximately 15 minutes  
+**Method:** WhatsApp text interview  
+**API provider:** OpenAI API  
+**Monthly API spend:** Approximately ₹850–₹1,700 (paid personally)  
+**Consent:** Interview completed. Permission to include the participant's name and identifiable quotes in the submitted document still needs confirmation.
 
----
+### Summary
 
-### Participant 2 — *[Pending Real Interview]*
-- **Date:** *YYYY-MM-DD*
-- **Participant Consent (to record / use anonymized research notes):** *[Yes / No — specify scope]*
-- **Participant (with consent) / Role / Company Stage:** *[Blank]*
-- **Paid LLM API Providers:** *[Blank]*
-- **Approximate Monthly API Spend:** *[Blank — or "Declined exact figure"]*
-- **How They Monitor & Optimize Costs:** *[Blank]*
-- **Biggest Cost-Related Problem:** *[Blank]*
-- **Levers Used (Model Switching / Caching / Batching / Routing):** *[Blank]*
-- **Reaction to LLM Cost Optimizer (`https://llm-cost-optimizer-taupe.vercel.app`):** *[Blank]*
-- **Verbatim Direct Quotes (At Least 3 Required):**
-  1. *"[Exact quote 1]"*
-  2. *"[Exact quote 2]"*
-  3. *"[Exact quote 3]"*
-- **One Surprising Finding:** *[Blank]*
-- **One Product Change Suggested by This Participant:** *[Blank]*
+Abhijeet uses the OpenAI API in his Medicare Disease Risk Analyser project and for coding, project testing, task automation, and experimenting with AI features. He pays for API usage through his personal OpenAI account. His main difficulty is keeping track of usage and avoiding unexpected charges. He regularly checks the OpenAI usage dashboard and sets spending limits to manage costs.
+
+He has also tried cheaper models and other providers. Although these options can reduce costs, he sometimes finds their response quality lower. He believes a comparison tool that estimates costs and recommends suitable models would help him make better choices. His preferred capability is automatic model switching based on cost and response quality.
+
+### Direct quotes
+
+1. "it can be difficult to track usage and avoid unexpected charges."
+2. "they help save money, but sometimes the response quality isn't as good."
+3. "automatic model switching based on cost and response quality to get the best results at the lowest price."
+
+### Surprising finding
+
+Cost reduction alone is not enough; the participant also wants to maintain response quality.
+
+### Product change suggested
+
+Add model comparison and cost estimation, spending visibility and limits, and a quality-aware model-routing or automatic-switching option.
 
 ---
 
-### Participant 3 — *[Pending Real Interview]*
-- **Date:** *YYYY-MM-DD*
-- **Participant Consent (to record / use anonymized research notes):** *[Yes / No — specify scope]*
-- **Participant (with consent) / Role / Company Stage:** *[Blank]*
-- **Paid LLM API Providers:** *[Blank]*
-- **Approximate Monthly API Spend:** *[Blank — or "Declined exact figure"]*
-- **How They Monitor & Optimize Costs:** *[Blank]*
-- **Biggest Cost-Related Problem:** *[Blank]*
-- **Levers Used (Model Switching / Caching / Batching / Routing):** *[Blank]*
-- **Reaction to LLM Cost Optimizer (`https://llm-cost-optimizer-taupe.vercel.app`):** *[Blank]*
-- **Verbatim Direct Quotes (At Least 3 Required):**
-  1. *"[Exact quote 1]"*
-  2. *"[Exact quote 2]"*
-  3. *"[Exact quote 3]"*
-- **One Surprising Finding:** *[Blank]*
-- **One Product Change Suggested by This Participant:** *[Blank]*
+## Interview 2: Harsh Jaiswal
+
+**Role:** Full Stack Developer (freelance)  
+**Date:** December 26, 2026  
+**Duration:** Approximately 12 minutes  
+**Method:** WhatsApp text interview  
+**API provider:** Gemini API through Firebase GenAI  
+**Monthly API spend:** Approximately ₹1,000–₹2,000 (paid API key)  
+**Consent:** Interview completed. Permission to include the participant's name and identifiable quotes in the submitted document still needs confirmation.
+
+### Summary
+
+Harsh mainly works on freelance web and app development projects. He uses a paid Gemini API key across many of his projects, including an AI food-item description generator and a food-item image generator. He estimates that he spends around ₹1,000–₹2,000 per month.
+
+He does not report difficulty tracking usage because Firebase GenAI provides a dashboard that makes usage easy to monitor. However, comparing the costs of different AI models is still something he has to do manually. He has not tried other providers because he considers Gemini the cheapest option for his needs. He said that a tool for comparing model costs and testing options together would save time and effort.
+
+### Direct quotes
+
+1. "I have to do manually"
+2. "Yess it is easy to track aa it provides proper dashboard for the usases"
+3. "Yess highly because I will save my time effort i can directly test all at once"
+
+### Surprising finding
+
+Usage tracking is already straightforward for him, but model-cost comparison remains manual. This suggests that a separate usage dashboard is not equally important to every API user.
+
+### Product change suggested
+
+Provide side-by-side model cost comparisons and a way to test multiple models from one place. Keep usage tracking as a useful capability, but do not assume that every user needs a separate dashboard.
+
+---
+
+## Interview 3: Rishabh Srivastava
+
+**Role:** Web Development Intern and freelancer  
+**Date:** December 26, 2026  
+**Method:** Text interview  
+**API providers:** OpenAI and Gemini (has used both free and paid plans; sometimes pays for usage with his own API keys)  
+**Monthly API spend:** Approximately ₹800–₹1,200  
+**Consent:** Interview completed. Permission to include the participant's name and identifiable quotes in the submitted document still needs confirmation.
+
+### Summary
+
+Rishabh builds websites and works on both frontend and backend development. He uses OpenAI and Gemini APIs a few times a week, mainly to add AI features, test API integrations, and experiment with different models. His monthly spend varies with project and testing activity, and he estimates it at around ₹800–₹1,200.
+
+He sometimes finds it difficult to track API costs and decide which model is suitable without spending too much. He checks OpenAI or Gemini dashboards himself and uses no separate tracking tool. He has tried cheaper models and finds them suitable for basic tasks, but their response quality is sometimes lower than that of more expensive models. He wants to compare cost and quality before choosing a model.
+
+### Direct quotes
+
+1. "I find it difficult to track API costs and choose which model is best without spending too much money."
+2. "I don't use any special tool for tracking it."
+3. "They are good for basic tasks, but sometimes the response quality is not as good as the expensive models."
+4. "I would like a feature that shows how much money I'm spending on APIs in real time."
+
+### Surprising finding
+
+The participant balances price against response quality, rather than choosing a model based on price alone.
+
+### Product change suggested
+
+Add real-time API spend tracking and model comparisons that help users evaluate both cost and response quality.
+
+---
+
+## Cross-interview findings
+
+### Common needs
+
+- Developers want to understand and control their LLM API spending.
+- Comparing models and estimating costs can require manual effort.
+- Choosing the cheapest model is not always sufficient; response quality also matters.
+- Participants showed interest in a tool that makes model comparison and cost decisions easier.
+
+### Differences observed
+
+- Abhijeet already monitors usage and sets spending limits, but wants quality-aware automatic model switching.
+- Harsh finds Firebase GenAI's usage dashboard sufficient for tracking, but still compares model costs manually.
+- Rishabh checks provider dashboards manually and specifically wants real-time spending visibility.
+
+### Product implications
+
+1. **Model comparison:** Show model prices and estimated costs side by side.
+2. **Cost and quality trade-offs:** Help users compare affordability with expected response quality instead of recommending only the cheapest model.
+3. **Usage monitoring:** Provide a consolidated view of API spending, with real-time or frequently refreshed usage where provider data supports it.
+4. **Model routing:** Explore automatic model selection or switching based on user-defined cost and quality preferences.
+
+### Research limitation
+
+These three interviews are a small qualitative sample, not a representative survey. Findings should be treated as early user signals and validated with more developers before making broad claims.
