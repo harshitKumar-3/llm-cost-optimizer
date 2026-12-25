@@ -4,7 +4,7 @@ This document summarizes the automated Vitest test suite, GitHub Actions CI veri
 
 ---
 
-## 1. Automated Vitest Suites (`9` Files, `71` Passing Tests)
+## 1. Automated Vitest Suites (`10` Files, `75` Passing Tests)
 
 All automated tests run deterministically via `npm test` (`vitest run`) using mocked Gemini, Resend, and Neon boundaries so CI and local test runs never incur paid API calls or mutate production data.
 
@@ -19,11 +19,12 @@ All automated tests run deterministically via `npm test` (`vitest run`) using mo
 | [`tests/phase9-security-and-email.test.ts`](tests/phase9-security-and-email.test.ts) | 8 | Verifies persistent Neon rate limiting on `/api/intake` and `/api/leads` (`HTTP 429` + `Retry-After`), `$5.00/day` AI spend cap enforcement, concurrency-safe reservation & failure release, fail-closed behavior when usage tracking is unavailable, `4000`-char prompt enforcement, Resend email delivery when configured, and guaranteed lead persistence even when email delivery fails. |
 | [`tests/dashboard-integration.test.tsx`](tests/dashboard-integration.test.tsx) | 5 | Verifies live `optimizeWorkloadCost` integration, USD formatting, unavailable baseline state (never `$0` savings), chart series generation (`buildSpendComparisonChartData`, `buildLeverSavingsChartData`), and React component rendering. |
 | [`tests/share-url.test.ts`](tests/share-url.test.ts) | 5 | Verifies PII-free shareable workload URL encoding/decoding, restored deterministic calculations, stripping of email/company/name/session fields, malformed/oversized URL rejection, and empty query fallback. |
+| [`tests/portfolio-and-og.test.ts`](tests/portfolio-and-og.test.ts) | 4 | Verifies multi-line workload portfolio aggregation without double-counting, mixed available/unavailable lines, `GET /api/og` `HTTP 200 image/png` responses (valid, empty, invalid), and PII-free dynamic Open Graph / Twitter metadata. |
 
 **Latest Local Command Results (on `5dcc2c7`):**
 - `npm run lint` (`eslint .`): **PASS**
 - `npm run typecheck` (`tsc --noEmit`): **PASS**
-- `npm test` (`vitest run`): **PASS** (`9` files, `71` tests passed)
+- `npm test` (`vitest run`): **PASS** (`10` files, `75` tests passed)
 - `npm run build` (`next build`): **PASS**
 
 ---

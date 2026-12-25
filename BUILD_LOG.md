@@ -1,6 +1,6 @@
 # Build Log (`BUILD_LOG.md`)
 
-> **Honesty & Git Evidence Disclosure:** This build log reconstructs the development progression of **LLM Cost Optimizer** from verified workspace milestones and actual Git repository history. The repository currently contains **11 commits** authored across **3 distinct calendar dates** (`2026-12-23`, `2026-12-24`, and `2026-12-25`). Accordingly, **the five-distinct-day Git commit requirement is explicitly unmet** in Git history; no synthetic or backdated commits have been created.
+> **Honesty & Git Evidence Disclosure:** This build log reconstructs the development progression of **LLM Cost Optimizer** from verified workspace milestones and actual Git repository history. The repository currently contains **15 commits** authored across **4 distinct calendar dates** (`2026-12-23`, `2026-12-24`, `2026-12-25`, and `2026-12-26`). Accordingly, **the five-distinct-day Git commit requirement is explicitly unmet** in Git history; no synthetic or backdated commits have been created.
 
 ---
 
@@ -19,12 +19,16 @@
 | `f8502f1` | `2026-12-24 23:51:42 +0530` | `feat: add PII-free shareable result URLs, METRICS.md, and LANDING_COPY.md` |
 | `218997e` | `2026-12-25 00:22:36 +0530` | `fix(ui): improve visibility and placement of Copy Shareable Link button` |
 | `8ea5f36` | `2026-12-25 01:52:46 +0530` | `docs: add final demo video link to README` |
+| `017a84f` | `2026-12-25 02:08:40 +0530` | `docs: sync final assignment documentation` |
+| `5db1fa3` | `2026-12-26 01:17:50 +0530` | `docs: add three customer interviews` |
+| `75b088a` | `2026-12-26 01:20:57 +0530` | `docs: anonymize customer interview participants` |
+| `60ce113` | `2026-12-26 01:41:54 +0530` | `feat: support multi-line workloads and dynamic shareable reports` |
 
 ---
 
 ## Six-Day Assignment Milestone Reconstruction
 
-Although the repository history spans 11 commits across 3 calendar dates (`2026-12-23` to `2026-12-25`), the implementation progressed across six distinct engineering phases matching the assignment sequence:
+Although the repository history spans 15 commits across 4 calendar dates (`2026-12-23` to `2026-12-26`), the implementation progressed across six distinct engineering phases matching the assignment sequence:
 
 ### Phase / Day 1 — Foundation, Tooling & Application Shell
 - Initialized Next.js App Router with strict TypeScript, Tailwind CSS v4, ESLint 9, Zod, Recharts, Vitest, and `.env.example`.

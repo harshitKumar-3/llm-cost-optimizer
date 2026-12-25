@@ -180,7 +180,7 @@ Captured directly from the live production deployment at [https://llm-cost-optim
 - [PRICING_SOURCES.md](PRICING_SOURCES.md) — Official provider rate cards, source URLs, and verification dates
 - [MODEL_TIERS.md](MODEL_TIERS.md) — Normalized model tiers (`flagship`, `mid-tier`, `small-efficient`) and lifecycle eligibility
 - [PROMPTS.md](PROMPTS.md) — Gemini Developer API prompt contract and extraction schema
-- [TESTS.md](TESTS.md) — Automated Vitest suites (9 files, 71 tests), GitHub Actions CI run, and production smoke test results
+- [TESTS.md](TESTS.md) — Automated Vitest suites (10 files, 75 tests), GitHub Actions CI run, and production smoke test results
 - [BUILD_LOG.md](BUILD_LOG.md) — Six-day milestone reconstruction and verified Git commit history
 - [RETRO.md](RETRO.md) — Engineering retrospective
 - [GTM.md](GTM.md) — Go-to-market strategy and validated vs. unvalidated assumptions
@@ -188,6 +188,16 @@ Captured directly from the live production deployment at [https://llm-cost-optim
 - [METRICS.md](METRICS.md) — North Star metric, supporting input metrics, instrumentation plan, and pivot trigger
 - [LANDING_COPY.md](LANDING_COPY.md) — Hero copy, mocked social-proof placeholders, and five product FAQs
 - [CUSTOMER_CONVERSATIONS.md](CUSTOMER_CONVERSATIONS.md) — Customer discovery template (pending real-world interviews)
+
+---
+
+## 5 Key Engineering Trade-Offs
+
+1. **`BigInt` Picodollar Arithmetic vs. Floating-Point Math:** Cost calculations in `src/lib/cost-engine/calculator.ts` use `BigInt` scaled picodollar (`1e-12 USD`) integer math to avoid rounding drift across billion-token workloads, trading slightly more verbose scaling code for deterministic precision.
+2. **Mutually Exclusive Buckets & Cache-Write Withholding vs. Optimistic Stacking:** Token volumes are partitioned strictly (`cached` → `batch` → `20%` committed real-time spend) and Anthropic cache savings are withheld unless explicit `5m`/`1h` write policies are known, favoring conservative accuracy over inflated headline savings.
+3. **Neon PostgreSQL Rate Limits & `$5/day` Budget Caps vs. Managed Redis:** Reusing Neon (`api_rate_limits`, `ai_daily_usage`, `ai_usage_reservations`) avoids paid Redis dependencies and survives serverless restarts, trading slightly higher DB query latency for zero added infrastructure cost and fail-closed budget enforcement.
+4. **Stateless PII-Free Share URLs (`?share=1&...`) + `localStorage` Portfolios vs. DB Snapshot Migration:** Shareable links encode only the 9 non-PII `WorkloadInput` parameters (`<= 1,024` chars) with dynamic `/api/og` previews, and multi-line portfolios persist in `localStorage` without altering the existing `workload_profiles` Neon schema—preventing PII leaks and schema churn while keeping shared links single-workload.
+5. **Lazy-Loaded Recharts & Deferred Lead Form vs. Synchronous Hydration:** Dynamically importing `CostCharts` (`ssr: false`) with fixed-height skeletons and deferring `LeadCaptureCard` via `IntersectionObserver` lifted Mobile Lighthouse Performance from `72` to `90` (`LCP 1.5s`, `CLS 0`), trading a brief skeleton placeholder for faster mobile interactivity.
 
 ---
 
